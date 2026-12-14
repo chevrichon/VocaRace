@@ -1810,6 +1810,10 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .geo-map-zone{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);width:1.8rem;height:1.8rem;padding:0;border:2px solid #fff;border-radius:50%;background:#000;color:#fff;box-shadow:0 1px 5px #0006;font-weight:900;font-size:.72rem;cursor:pointer}
 .geo-map-zone::after{content:attr(data-label);position:absolute;left:calc(100% + .35rem);top:50%;transform:translateY(-50%);z-index:5;max-width:min(42vw,18rem);padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:.3rem;background:#fff;color:#111827;box-shadow:0 2px 8px #0002;font:700 .75rem/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none}
 .geo-map-zone:hover::after,.geo-map-zone:focus-visible::after{opacity:1;visibility:visible}
+.geo-map-text-point{position:absolute;z-index:2;display:block;width:24px;height:24px;transform:translate(-50%,-50%);border:0;background:transparent;color:transparent;font-size:0;cursor:help;pointer-events:auto}
+.geo-map-text-point::before{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:#000;pointer-events:none}
+.geo-map-text-point::after{content:attr(data-label);position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);z-index:6;max-width:min(42vw,18rem);padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:.3rem;background:#fff;color:#111827;box-shadow:0 2px 8px #0002;font:700 .75rem/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none}
+.geo-map-text-point:hover::after,.geo-map-text-point:focus-visible::after{opacity:1;visibility:visible}
 .geo-map-zone.is-correct{border-color:#047857;background:#047857;color:#fff}
 .geo-map-placed-label{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:.25rem;transform:translate(-50%,-50%);max-width:45%;overflow:hidden;text-overflow:ellipsis;padding:.25rem .4rem;border:1px solid #fff;border-radius:.35rem;background:#047857;color:#fff;font-size:clamp(.65rem,1.1vw,.8rem);font-weight:900;white-space:nowrap;pointer-events:none}
 .geo-map-placed-symbol{display:inline-block;flex:0 0 .62rem;width:.62rem;height:.62rem;border:1px solid #fff;border-radius:50%}
@@ -4712,34 +4716,7 @@ function creatorSafeBaseName(value){
   return String(value||'').replace(/\.(histoire|espagnol|geo)$/i,'').trim()
     .replace(/[\/\\:*?"<>|\u0000-\u001f]/g,'_').replace(/\s+/g,'_').replace(/^\.+|\.+$/g,'').slice(0,90);
 }
-function creatorBuildCurrent(){
-  const base=creatorSafeBaseName(document.getElementById('creator-filename').value);
-  if(!base)throw new Error('Donne un nom au fichier.');
-  const extension=creatorPanelType==='histoire'?'.histoire':creatorPanelType==='espagnol'?'.espagnol':'.geo';
-  let content='';
-  if(creatorPanelType==='histoire'){
-    content=document.getElementById('creator-histoire-content').value.replace(/\r\n/g,'\n').trim();
-    const lines=content.split('\n').map(line=>line.trim()).filter(Boolean);
-    if(!lines.length)throw new Error('Ajoute au moins un événement.');
-    const invalid=lines.findIndex(line=>{const i=line.indexOf('::');return i<=0||!line.slice(0,i).trim()||!line.slice(i+2).trim();});
-    if(invalid>=0)throw new Error('Ligne '+(invalid+1)+' invalide : utilise date::événement.');
-    content=lines.join('\n')+'\n';
-  }else if(creatorPanelType==='espagnol'){
-    content=document.getElementById('creator-espagnol-content').value.replace(/\r\n/g,'\n').trim();
-    const lines=content.split('\n').map(line=>line.trim()).filter(Boolean);
-    if(!lines.length)throw new Error('Ajoute au moins une paire espagnol/français.');
-    const invalid=lines.findIndex(line=>!/^"([^"]+)"\s+"([^"]+)"/.test(line));
-    if(invalid>=0)throw new Error('Ligne '+(invalid+1)+' invalide : utilise "français" "espagnol".');
-    content=lines.join('\n')+'\n';
-  }else{
-    if(!creatorGeoImageData)throw new Error('Ajoute une image à la carte.');
-    const image=document.getElementById('creator-geo-preview-image');
-    const map={format:'vocarace.geo.v1',name:base,image:{filename:creatorGeoImageName||'carte-image',width:image.naturalWidth||0,height:image.naturalHeight||0,dataUrl:creatorGeoImageData},items:creatorGeoItems};
-    content=JSON.stringify(map,null,2)+'\n';
-  }
-  if(content.length>7500000)throw new Error('Fichier trop volumineux pour la bibliothèque Firebase. Réduis la taille de l’image.');
-  return {filename:base+extension,extension:extension,content:content};
-}
+// Le sérialiseur géographique est défini plus bas, avec la validation complète des points.
 function creatorDownloadFile(file){
   const blob=new Blob([file.content],{type:file.extension==='.geo'?'application/json;charset=utf-8':'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -5568,7 +5545,7 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
     if(Math.hypot(x2-x,y2-y)<0.5)throw new Error('La flèche « '+id+' » est trop courte.');
     return {id:id,type:type,x:x,y:y,x2:x2,y2:y2,color:geoSymbolColor(item.color||'#be123c'),width:geoNumber(item.width,1,8,3),visible:item.visible!==false};
   });
-  if(!items.some(item=>item.type==='figure')&&!items.some(item=>item.type==='text'))throw new Error('La carte doit contenir au moins une figure ou une zone de texte pour proposer un exercice.');
+  if(!items.some(item=>item.type==='figure'&&item.visible!==false)&&!items.some(item=>item.type==='text'&&item.visible!==false))throw new Error('La carte doit contenir au moins une figure ou un figuré textuel visible pour proposer un exercice.');
   return {format:'vocarace.geo.v1',version:Number(raw.version)||1,id:String(raw.id||raw.name||sourcePath||'geo-card'),name:String(raw.name||raw.title||sourcePath.split('/').pop()||'Carte sans titre'),title:String(raw.title||raw.name||sourcePath.split('/').pop()||'Carte sans titre'),description:String(raw.description||''),instructions:String(raw.instructions||''),image:{src:imageSrc,filename:String(rawImage.filename||'image'),mimeType:String(rawImage.mimeType||''),width:Number(rawImage.width)||0,height:Number(rawImage.height)||0},items:items};
 }
 function geoShuffle(items){return [...items].sort(()=>Math.random()-.5);}
@@ -5626,6 +5603,16 @@ function geoRenderAnnotations(container,items,selectedIndex=null,prefix='map',in
     }
   }
   container.appendChild(svg);
+  if(prefix==='game'&&geoCurrentExercise==='identify'){
+    (Array.isArray(items)?items:[]).forEach(item=>{
+      if(item.visible===false||item.type!=='text')return;
+      const point=document.createElement('span');point.className='geo-map-text-point';
+      point.style.left=Number(item.x||0)+'%';point.style.top=Number(item.y||0)+'%';
+      point.dataset.label=String(item.text||item.label||'Figuré textuel');
+      point.tabIndex=0;point.setAttribute('aria-label',point.dataset.label);
+      container.appendChild(point);
+    });
+  }
   (Array.isArray(items)?items:[]).forEach((item,index)=>{
     if(item.visible===false||item.type!=='area')return;
     const center=geoPointsCenter(item.points),label=document.createElement('span');label.className='geo-area-label';label.style.left=center.x+'%';label.style.top=center.y+'%';
