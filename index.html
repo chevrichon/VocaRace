@@ -1732,7 +1732,7 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .creator-geo-text-point{position:absolute;z-index:4;display:block;width:24px;height:24px;transform:translate(-50%,-50%);overflow:visible;border:0!important;border-radius:50%;background:transparent!important;color:transparent!important;font-size:0;cursor:help;pointer-events:auto}
 .creator-geo-text-point::before{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:#000;pointer-events:none}
 .creator-geo-text-point::after{content:attr(data-label);position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);z-index:6;max-width:min(32vw,18rem);padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:.3rem;background:#fff;color:#111827;box-shadow:0 2px 8px #0002;font:700 .75rem/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none}
-.creator-geo-text-point:hover::after,.creator-geo-text-point:focus-visible::after,.creator-geo-text-point:active::after{opacity:1;visibility:visible}
+.creator-geo-text-point:hover::after,.creator-geo-text-point:focus-visible::after,.creator-geo-text-point:active::after{opacity:1;visibility:visible;pointer-events:auto}
 .creator-geo-text-point.is-selected{outline:2px solid #f59e0b;outline-offset:-1px}
 .creator-geo-item-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;max-width:100%}
 .creator-geo-item-actions button{padding:.35rem .45rem;border:1px solid #cbd5e1;border-radius:.4rem;background:#f8fafc;color:#172033;font-size:.68rem;font-weight:800;cursor:pointer}
@@ -5557,7 +5557,10 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
     }
     if(type==='text'){
       const textValue=String(item.text||item.label||'').trim();if(!textValue)throw new Error('Le figuré textuel « '+id+' » n’a pas de nom.');
-      return {id:id,type:type,label:String(item.label||textValue),text:textValue,x:x,y:y,visible:item.visible!==false};
+      const legacyRectangle=Number.isFinite(Number(item.width))&&Number.isFinite(Number(item.height));
+      const pointX=legacyRectangle?Math.min(100,x+geoNumber(item.width,5,100,25)/2):x;
+      const pointY=legacyRectangle?Math.min(100,y+geoNumber(item.height,5,100,15)/2):y;
+      return {id:id,type:type,label:String(item.label||textValue),text:textValue,x:pointX,y:pointY,visible:item.visible!==false};
     }
     const x2=Number(item.x2),y2=Number(item.y2);
     if(!Number.isFinite(x2)||!Number.isFinite(y2)||x2<0||x2>100||y2<0||y2>100)throw new Error('La pointe de la flèche « '+id+' » est hors de la carte.');
