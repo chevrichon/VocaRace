@@ -1729,10 +1729,14 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .creator-geo-figure.symbol-diamond::before{border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .creator-geo-figure.symbol-star::before{border:0;border-radius:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 93%,50% 72%,21% 93%,32% 57%,2% 35%,39% 35%)}
 .creator-geo-figure.symbol-cross::before{border:0;border-radius:0;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
-.creator-geo-zone{position:absolute;z-index:3;display:block;overflow:visible;padding:0;border:0!important;border-radius:0;background:transparent!important;color:transparent!important;white-space:pre-wrap;font-size:0;line-height:1.2;pointer-events:auto;cursor:help}
-.creator-geo-zone::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#000;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
-.creator-geo-zone:hover::after,.creator-geo-zone:focus-visible::after,.creator-geo-zone:active::after{opacity:1}
-@media(hover:none){.creator-geo-zone::after{opacity:1}}
+.creator-geo-text-point{position:absolute;z-index:4;display:block;width:24px;height:24px;transform:translate(-50%,-50%);overflow:visible;border:0!important;border-radius:50%;background:transparent!important;color:transparent!important;font-size:0;cursor:help;pointer-events:auto}
+.creator-geo-text-point::before{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:#000;pointer-events:none}
+.creator-geo-text-point::after{content:attr(data-label);position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);z-index:6;max-width:min(32vw,18rem);padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:.3rem;background:#fff;color:#111827;box-shadow:0 2px 8px #0002;font:700 .75rem/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none}
+.creator-geo-text-point:hover::after,.creator-geo-text-point:focus-visible::after,.creator-geo-text-point:active::after{opacity:1;visibility:visible}
+.creator-geo-text-point.is-selected{outline:2px solid #f59e0b;outline-offset:-1px}
+.creator-geo-item-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;max-width:100%}
+.creator-geo-item-actions button{padding:.35rem .45rem;border:1px solid #cbd5e1;border-radius:.4rem;background:#f8fafc;color:#172033;font-size:.68rem;font-weight:800;cursor:pointer}
+.creator-geo-item-actions button[aria-pressed="false"]{background:#e2e8f0;color:#64748b}
 .creator-geo-item-list{display:grid;gap:.4rem;margin:.75rem 0 0;padding:0;list-style:none}
 .creator-geo-item-row{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;padding:.5rem;border:1px solid #e2e8f0;border-radius:.5rem;font-size:.73rem}
 .creator-geo-item-row span{overflow-wrap:anywhere;line-height:1.4}
@@ -1759,7 +1763,7 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .creator-panel-root .creator-preview{max-height:15rem;overflow:auto;margin:.6rem 0 0;padding:.7rem;border:1px solid #dbe2ea;border-radius:.55rem;background:#f8fafc;color:#334155;font:500 .75rem/1.5 ui-monospace,SFMono-Regular,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .creator-panel-root .creator-geo-selected{border-color:#818cf8;background:#eef2ff}
 .creator-panel-root .creator-geo-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}
-.creator-panel-root .creator-geo-figure.is-selected,.creator-panel-root .creator-geo-zone.is-selected{outline:3px solid #f59e0b;outline-offset:2px}
+.creator-panel-root .creator-geo-figure.is-selected{outline:3px solid #f59e0b;outline-offset:2px}
 .geo-screen{display:none!important;min-height:100dvh;width:100%;padding:clamp(.8rem,2.2vw,2rem);background:var(--vr-paper);color:var(--vr-ink)}
 .geo-screen:not(.hidden){display:block!important}
 .geo-shell{width:min(100%,1120px);margin:0 auto}
@@ -1802,8 +1806,8 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .geo-map-point.symbol-star{border:0;border-radius:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 93%,50% 72%,21% 93%,32% 57%,2% 35%,39% 35%)}
 .geo-map-point.symbol-cross{border:0;border-radius:0;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
 .geo-map-point.is-correct{background:#047857}
-.geo-map-zone{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;transform:none;padding:.2rem;border:2px dashed #312e81;background:#eef2ff;color:#312e81;font-weight:900;font-size:clamp(.7rem,1.2vw,.9rem);overflow:hidden;cursor:pointer}
-.geo-map-zone.is-correct{border-style:solid;border-color:#047857;background:#d1fae5cc;color:#065f46}
+.geo-map-zone{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);width:1.8rem;height:1.8rem;padding:0;border:2px solid #fff;border-radius:50%;background:#000;color:#fff;box-shadow:0 1px 5px #0006;font-weight:900;font-size:.72rem;cursor:pointer}
+.geo-map-zone.is-correct{border-color:#047857;background:#047857;color:#fff}
 .geo-map-placed-label{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:.25rem;transform:translate(-50%,-50%);max-width:45%;overflow:hidden;text-overflow:ellipsis;padding:.25rem .4rem;border:1px solid #fff;border-radius:.35rem;background:#047857;color:#fff;font-size:clamp(.65rem,1.1vw,.8rem);font-weight:900;white-space:nowrap;pointer-events:none}
 .geo-map-placed-symbol{display:inline-block;flex:0 0 .62rem;width:.62rem;height:.62rem;border:1px solid #fff;border-radius:50%}
 .geo-map-placed-symbol.symbol-square{border-radius:.08rem}
@@ -2058,7 +2062,7 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
     <div class="geo-exercise-grid">
       <button id="geo-exercise-identify" type="button" class="geo-exercise-card" onclick="startGeoExercise('identify')"><strong>1. Identifier une figure</strong><span>Lis le nom demandé et clique sur le bon repère numéroté de la carte.</span></button>
       <button id="geo-exercise-complete" type="button" class="geo-exercise-card" onclick="startGeoExercise('complete')"><strong>2. Compléter la carte</strong><span>Choisis une étiquette puis clique à l’endroit où elle doit être placée.</span></button>
-      <button id="geo-exercise-zones" type="button" class="geo-exercise-card" onclick="startGeoExercise('zones')"><strong>3. Retrouver une zone</strong><span>Lis le nom d’un espace géographique et choisis la zone numérotée correspondante.</span></button>
+      <button id="geo-exercise-zones" type="button" class="geo-exercise-card" onclick="startGeoExercise('zones')"><strong>3. Retrouver un figuré textuel</strong><span>Lis le nom recherché et choisis le point numéroté correspondant.</span></button>
     </div>
     <p id="geo-exercise-status" class="geo-status" aria-live="polite"></p>
   </div>
@@ -2400,7 +2404,7 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
               <h4 class="creator-geo-panel-title">Éléments de la carte</h4>
               <div class="creator-geo-tools" style="margin-top:.7rem">
                 <button type="button" id="creator-geo-mode-figure" class="creator-panel-btn primary" onclick="creatorSetGeoMode('figure')">+ Placer une figure</button>
-                <button type="button" id="creator-geo-mode-text" class="creator-panel-btn" onclick="creatorSetGeoMode('text')">+ Zone de texte</button>
+                <button type="button" id="creator-geo-mode-text" class="creator-panel-btn" onclick="creatorSetGeoMode('text')">+ Figuré textuel</button>
                 <button type="button" id="creator-geo-mode-arrow" class="creator-panel-btn" onclick="creatorSetGeoMode('arrow')">+ Flèche</button>
                 <button type="button" id="creator-geo-mode-area" class="creator-panel-btn" onclick="creatorSetGeoMode('area')">+ Zone dessinée</button>
               </div>
@@ -2421,18 +2425,9 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
                 <input id="creator-geo-tolerance" type="number" min="1" max="25" value="7">
               </div>
               <div id="creator-geo-text-controls" class="creator-geo-control-group" hidden>
-                <label for="creator-geo-text">Texte de la zone</label>
-                <textarea id="creator-geo-text" style="min-height:5rem" maxlength="500" placeholder="Texte affiché dans la zone"></textarea>
-                <div class="creator-geo-tools">
-                  <div><label for="creator-geo-width">Largeur de la zone (%)</label><input id="creator-geo-width" type="number" min="5" max="100" value="25"></div>
-                  <div><label for="creator-geo-height">Hauteur de la zone (%)</label><input id="creator-geo-height" type="number" min="5" max="100" value="15"></div>
-                </div>
-                <div class="creator-geo-tools">
-                  <div><label for="creator-geo-zone-bg">Couleur de fond</label><input id="creator-geo-zone-bg" type="color" value="#eef2ff" style="width:100%;height:2.4rem"></div>
-                  <div><label for="creator-geo-zone-text-color">Couleur du texte</label><input id="creator-geo-zone-text-color" type="color" value="#312e81" style="width:100%;height:2.4rem"></div>
-                </div>
-                <label for="creator-geo-zone-opacity">Opacité du fond (%)</label>
-                <input id="creator-geo-zone-opacity" type="range" min="20" max="100" step="5" value="85">
+                <label for="creator-geo-text">Nom du figuré textuel</label>
+                <input id="creator-geo-text" type="text" maxlength="120" placeholder="ex. Paris">
+                <p class="creator-panel-help">Un point noir reste visible. Le nom apparaît au survol du point.</p>
               </div>
               <div id="creator-geo-arrow-controls" class="creator-geo-control-group" hidden>
                 <label for="creator-geo-arrow-color">Couleur de la flèche</label>
@@ -2458,6 +2453,7 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
                 <button type="button" class="creator-panel-btn" onclick="creatorDeselectGeoItem()">Nouvel élément</button>
                 <button type="button" class="creator-panel-btn danger" onclick="creatorDeleteSelectedGeo()">Supprimer la sélection</button>
               </div>
+              <button type="button" id="creator-geo-visibility-all" class="creator-panel-btn" style="width:100%;margin:.5rem 0" onclick="creatorToggleAllGeoItemsVisibility()">Tout masquer</button>
               <ul id="creator-geo-item-list" class="creator-geo-item-list"><li class="creator-geo-empty">Aucun élément placé.</li></ul>
             </div>
             <div class="creator-geo-map-column">
@@ -2465,7 +2461,7 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
                 <img id="creator-geo-preview-image" alt="Image de fond de la carte">
                 <div id="creator-geo-overlays" class="creator-geo-overlays"></div>
               </div>
-              <p class="creator-panel-help">Figure et zone de texte : un clic pour placer. Flèche : deux clics (départ puis pointe). Zone dessinée : clique sur ses sommets puis « Terminer la zone dessinée ». Pour déplacer un élément, sélectionne-le dans la liste et clique sur sa nouvelle position.</p>
+              <p class="creator-panel-help">Figure et figuré textuel : un clic pour placer. Le point textuel reste noir et son nom apparaît au survol. Flèche : deux clics. Zone dessinée : clique sur ses sommets puis termine-la. Pour déplacer un élément, sélectionne-le dans la liste et clique sur sa nouvelle position.</p>
             </div>
           </div>
         </div>
@@ -4881,7 +4877,7 @@ window.creatorSetGeoMode=(mode,preserveSelection=false)=>{
       :creatorGeoMode==='area'
         ?'Zone dessinée : ajoute au moins trois sommets, puis termine la zone.'
         :creatorGeoMode==='text'
-          ?'Zone de texte : renseigne le texte, puis clique sur la carte.'
+          ?'Figuré textuel : saisis un nom puis clique sur sa position.'
           :'Figure : renseigne le nom, puis clique sur la carte.';
     if(typeof creatorRenderGeoItems==='function')creatorRenderGeoItems();
   }
@@ -5037,13 +5033,8 @@ function creatorClearDraftFields(){
   document.getElementById('creator-geo-size').value='100';
   document.getElementById('creator-geo-size-value').textContent='100 %';
   document.getElementById('creator-geo-text').value='';
-  document.getElementById('creator-geo-width').value='25';
-  document.getElementById('creator-geo-height').value='15';
   document.getElementById('creator-geo-symbol').value='circle';
   document.getElementById('creator-geo-color').value='#312e81';
-  document.getElementById('creator-geo-zone-bg').value='#eef2ff';
-  document.getElementById('creator-geo-zone-text-color').value='#312e81';
-  document.getElementById('creator-geo-zone-opacity').value='85';
   document.getElementById('creator-geo-arrow-color').value='#be123c';
   document.getElementById('creator-geo-arrow-width').value='3';
   document.getElementById('creator-geo-area-label').value='';
@@ -5244,11 +5235,6 @@ window.creatorSelectGeoItem=index=>{
   document.getElementById('creator-geo-answers').value=Array.isArray(item.answers)?item.answers.join(', '):'';
   document.getElementById('creator-geo-tolerance').value=String(item.tolerance||7);
   document.getElementById('creator-geo-text').value=String(item.text||'');
-  document.getElementById('creator-geo-width').value=String(item.width||25);
-  document.getElementById('creator-geo-height').value=String(item.height||15);
-  document.getElementById('creator-geo-zone-bg').value=geoSymbolColor(item.backgroundColor||'#eef2ff');
-  document.getElementById('creator-geo-zone-text-color').value=geoSymbolColor(item.color||'#312e81');
-  document.getElementById('creator-geo-zone-opacity').value=String(geoNumber(item.backgroundOpacity,20,100,85));
   document.getElementById('creator-geo-arrow-color').value=geoSymbolColor(item.color||'#be123c');
   document.getElementById('creator-geo-arrow-width').value=String(geoNumber(item.width,1,8,3));
   document.getElementById('creator-geo-area-label').value=String(item.label||'');
@@ -5269,20 +5255,14 @@ window.creatorApplySelectedGeoProperties=()=>{
     creatorPushGeoHistory();
     item.label=label;item.symbol=geoSymbolType(document.getElementById('creator-geo-symbol').value);
     item.color=geoSymbolColor(document.getElementById('creator-geo-color').value);
-    item.size=geoNumber(document.getElementById('creator-geo-size').value,60,180,100);
+    item.size=geoNumber(document.getElementById('creator-geo-size').value,1,180,100);
     item.answers=document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean);
     item.tolerance=geoNumber(document.getElementById('creator-geo-tolerance').value,1,25,7);
   }else if(item.type==='text'){
     const value=document.getElementById('creator-geo-text').value.trim();
-    if(!value){creatorSetStatus('Le texte de la zone est obligatoire.',true);return;}
+    if(!value){creatorSetStatus('Le nom du figuré textuel est obligatoire.',true);return;}
     creatorPushGeoHistory();
     item.text=value;item.label=value;
-    item.width=geoNumber(document.getElementById('creator-geo-width').value,5,100,25);
-    item.height=geoNumber(document.getElementById('creator-geo-height').value,5,100,15);
-    item.x=Math.min(Number(item.x)||0,100-item.width);item.y=Math.min(Number(item.y)||0,100-item.height);
-    item.backgroundColor=geoSymbolColor(document.getElementById('creator-geo-zone-bg').value||'#eef2ff');
-    item.color=geoSymbolColor(document.getElementById('creator-geo-zone-text-color').value||'#312e81');
-    item.backgroundOpacity=geoNumber(document.getElementById('creator-geo-zone-opacity').value,20,100,85);
   }else if(item.type==='arrow'){
     creatorPushGeoHistory();
     item.color=geoSymbolColor(document.getElementById('creator-geo-arrow-color').value||'#be123c');
@@ -5304,6 +5284,7 @@ window.creatorDeleteSelectedGeo=()=>{
 };
 window.creatorGeoStageClick=event=>{
   if(!creatorGeoImageData)return;
+  if(event.target&&event.target.closest&&event.target.closest('.creator-geo-figure,.creator-geo-text-point'))return;
   const stage=document.getElementById('creator-geo-stage'),rect=stage.getBoundingClientRect();
   if(!rect.width||!rect.height)return;
   const x=Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100));
@@ -5325,8 +5306,7 @@ window.creatorGeoStageClick=event=>{
       item.points=pts.map(p=>({x:Number((Number(p.x)+sx).toFixed(2)),y:Number((Number(p.y)+sy).toFixed(2))}));
       const newCenter=geoPointsCenter(item.points);item.x=newCenter.x;item.y=newCenter.y;
     }else{
-      const width=item.type==='text'?Number(item.width)||25:0,height=item.type==='text'?Number(item.height)||15:0;
-      item.x=Number(Math.max(0,Math.min(100-width,x)).toFixed(2));item.y=Number(Math.max(0,Math.min(100-height,y)).toFixed(2));
+      item.x=Number(x.toFixed(2));item.y=Number(y.toFixed(2));
     }
     creatorRenderGeoItems();creatorMarkDirty();creatorSetStatus('Position mise à jour.',false);return;
   }
@@ -5350,12 +5330,11 @@ window.creatorGeoStageClick=event=>{
   if(creatorGeoMode==='figure'){
     const label=document.getElementById('creator-geo-label').value.trim();
     if(!label){creatorSetStatus('Renseigne le nom de la figure avant de cliquer sur la carte.',true);return;}
-    creatorGeoItems.push({id:'figure-'+Date.now().toString(36),type:'figure',label:label,symbol:geoSymbolType(document.getElementById('creator-geo-symbol').value),color:geoSymbolColor(document.getElementById('creator-geo-color').value),size:geoNumber(document.getElementById('creator-geo-size').value,60,180,100),answers:document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean),tolerance:geoNumber(document.getElementById('creator-geo-tolerance').value,1,25,7),x:Number(x.toFixed(2)),y:Number(y.toFixed(2))});
+    creatorGeoItems.push({id:'figure-'+Date.now().toString(36),type:'figure',label:label,symbol:geoSymbolType(document.getElementById('creator-geo-symbol').value),color:geoSymbolColor(document.getElementById('creator-geo-color').value),size:geoNumber(document.getElementById('creator-geo-size').value,1,180,100),answers:document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean),tolerance:geoNumber(document.getElementById('creator-geo-tolerance').value,1,25,7),x:Number(x.toFixed(2)),y:Number(y.toFixed(2)),visible:true});
   }else{
     const textValue=document.getElementById('creator-geo-text').value.trim();
-    if(!textValue){creatorSetStatus('Renseigne le texte de la zone avant de cliquer sur la carte.',true);return;}
-    const width=geoNumber(document.getElementById('creator-geo-width').value,5,100,25),height=geoNumber(document.getElementById('creator-geo-height').value,5,100,15);
-    creatorGeoItems.push({id:'zone-'+Date.now().toString(36),type:'text',label:textValue,text:textValue,x:Number(Math.min(x,100-width).toFixed(2)),y:Number(Math.min(y,100-height).toFixed(2)),width:width,height:height,color:geoSymbolColor(document.getElementById('creator-geo-zone-text-color').value||'#312e81'),backgroundColor:geoSymbolColor(document.getElementById('creator-geo-zone-bg').value||'#eef2ff'),backgroundOpacity:geoNumber(document.getElementById('creator-geo-zone-opacity').value,20,100,85)});
+    if(!textValue){creatorSetStatus('Saisis le nom du figuré textuel avant de cliquer sur la carte.',true);return;}
+    creatorGeoItems.push({id:'text-'+Date.now().toString(36),type:'text',label:textValue,text:textValue,x:Number(x.toFixed(2)),y:Number(y.toFixed(2)),visible:true});
   }
   creatorSelectedGeoIndex=creatorGeoItems.length-1;
   window.creatorSelectGeoItem(creatorSelectedGeoIndex);creatorMarkDirty();creatorRenderGeoItems();
@@ -5383,12 +5362,22 @@ window.creatorFinishGeoArea=()=>{
   creatorGeoAreaPoints=[];creatorGeoArrowStart=null;creatorSelectedGeoIndex=creatorGeoItems.length-1;
   window.creatorSelectGeoItem(creatorSelectedGeoIndex);creatorMarkDirty();creatorSetStatus('Zone dessinée ajoutée.',false);
 };
+window.creatorToggleGeoItemVisibility=index=>{
+  const item=creatorGeoItems[index];if(!item)return;
+  creatorPushGeoHistory();item.visible=item.visible===false;creatorMarkDirty();creatorRenderGeoItems();
+};
+window.creatorToggleAllGeoItemsVisibility=()=>{
+  if(!creatorGeoItems.length)return;
+  const hide=creatorGeoItems.some(item=>item.visible!==false);
+  creatorPushGeoHistory();creatorGeoItems.forEach(item=>{item.visible=!hide;});
+  creatorMarkDirty();creatorRenderGeoItems();
+};
 function creatorRenderGeoItems(){
   const overlay=document.getElementById('creator-geo-overlays'),list=document.getElementById('creator-geo-item-list');
   if(overlay){overlay.textContent='';geoRenderAnnotations(overlay,creatorGeoItems,creatorSelectedGeoIndex,'creator',true);}
   if(list)list.textContent='';
   creatorGeoItems.forEach((item,index)=>{
-    if(overlay&&(item.type==='figure'||item.type==='text')){
+    if(overlay&&item.visible!==false&&(item.type==='figure'||item.type==='text')){
       const el=document.createElement('div');
       if(item.type==='figure'){
         el.className='creator-geo-figure symbol-'+geoSymbolType(item.symbol)+(index===creatorSelectedGeoIndex?' is-selected':'');
@@ -5396,32 +5385,31 @@ function creatorRenderGeoItems(){
         el.style.setProperty('--geo-symbol-color',geoSymbolColor(item.color));el.style.setProperty('--geo-symbol-scale',String(geoNumber(item.size,1,180,100)/100));el.title=String(item.label||'Figure')+' · '+geoSymbolType(item.symbol)+' · '+geoSymbolColor(item.color)+' · taille '+geoNumber(item.size,1,180,100)+' %';
         el.appendChild(document.createTextNode(String(item.label||'Figure')));
       }else{
-        el.className='creator-geo-zone'+(index===creatorSelectedGeoIndex?' is-selected':'');
+        el.className='creator-geo-text-point'+(index===creatorSelectedGeoIndex?' is-selected':'');
         el.style.left=Number(item.x||0)+'%';el.style.top=Number(item.y||0)+'%';
-        el.style.width=geoNumber(item.width,5,100,25)+'%';el.style.height=geoNumber(item.height,5,100,15)+'%';
-        el.style.backgroundColor=geoColorWithAlpha(item.backgroundColor,item.backgroundOpacity,'#eef2ff');
-        el.style.setProperty('--geo-zone-text-color',geoSymbolColor(item.color||'#312e81'));
-        el.style.borderColor=geoSymbolColor(item.color||'#312e81');
-        el.tabIndex=0;el.setAttribute('aria-label',String(item.text||'Zone de texte'));
-        el.textContent=String(item.text||'Zone de texte');
+        el.dataset.label=String(item.text||item.label||'Figuré textuel');
+        el.tabIndex=0;el.setAttribute('aria-label',el.dataset.label);el.title='Figuré textuel : '+el.dataset.label;
       }
       overlay.appendChild(el);
     }
     if(list){
-      const row=document.createElement('li');row.className='creator-geo-item-row'+(index===creatorSelectedGeoIndex?' creator-geo-selected':'');
+      const row=document.createElement('li');row.className='creator-geo-item-row'+(index===creatorSelectedGeoIndex?' creator-geo-selected':'')+(item.visible===false?' is-hidden':'');
       const label=document.createElement('span');
       if(item.type==='figure')label.textContent='Figure « '+String(item.label||'')+' » · '+({circle:'rond',square:'carré',triangle:'triangle',diamond:'losange',star:'étoile',cross:'croix'}[geoSymbolType(item.symbol)])+' · '+geoSymbolColor(item.color);
-      else if(item.type==='text')label.textContent='Zone de texte « '+String(item.text||'').slice(0,60)+' » · fond '+geoSymbolColor(item.backgroundColor||'#eef2ff')+' · texte '+geoSymbolColor(item.color||'#312e81');
+      else if(item.type==='text')label.textContent='Figuré textuel « '+String(item.text||item.label||'').slice(0,80)+' »';
       else if(item.type==='arrow')label.textContent='Flèche · '+geoSymbolColor(item.color)+' · '+item.x+','+item.y+' → '+item.x2+','+item.y2;
       else label.textContent='Zone dessinée « '+String(item.label||'')+' » · '+(Array.isArray(item.points)?item.points.length:0)+' sommets · '+geoSymbolColor(item.color);
-      const actions=document.createElement('div');actions.className='creator-library-entry-actions';
+      const actions=document.createElement('div');actions.className='creator-geo-item-actions';
       const edit=document.createElement('button');edit.type='button';edit.textContent=index===creatorSelectedGeoIndex?'Sélectionné':'Modifier / déplacer';edit.onclick=()=>window.creatorSelectGeoItem(index);
+      const visibility=document.createElement('button');visibility.type='button';visibility.textContent=item.visible===false?'Afficher':'Masquer';visibility.setAttribute('aria-pressed',String(item.visible!==false));visibility.title=item.visible===false?'Réafficher cet élément sur la carte':'Masquer cet élément sur la carte';visibility.onclick=()=>window.creatorToggleGeoItemVisibility(index);
       const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Retirer';
       remove.onclick=()=>{creatorPushGeoHistory();creatorGeoItems.splice(index,1);creatorSelectedGeoIndex=null;creatorRenderGeoItems();creatorMarkDirty();};
-      actions.append(edit,remove);row.append(label,actions);list.appendChild(row);
+      actions.append(edit,visibility,remove);row.append(label,actions);list.appendChild(row);
     }
   });
   if(list&&!creatorGeoItems.length){const empty=document.createElement('li');empty.className='creator-geo-empty';empty.textContent='Aucun élément placé.';list.appendChild(empty);}
+  const allVisibility=document.getElementById('creator-geo-visibility-all');
+  if(allVisibility){const anyVisible=creatorGeoItems.some(item=>item.visible!==false);allVisibility.disabled=!creatorGeoItems.length;allVisibility.textContent=anyVisible?'Tout masquer':'Tout afficher';}
   const status=document.getElementById('creator-geo-selection-status');
   if(status&&creatorSelectedGeoIndex===null&&creatorGeoMode!=='arrow'&&creatorGeoMode!=='area')status.textContent='Aucun élément sélectionné. Prépare les propriétés, puis clique sur la carte.';
   creatorRenderEditorPreview();
@@ -5536,7 +5524,7 @@ window.closeCreatorPanel=()=>{
   root.hidden=true;root.style.display='none';document.body.style.overflow='';
 };
 function creatorBindEditorEvents(){
-  ['creator-filename','creator-histoire-content','creator-espagnol-content','creator-geo-title','creator-geo-description','creator-geo-instructions','creator-geo-label','creator-geo-answers','creator-geo-tolerance','creator-geo-text','creator-geo-width','creator-geo-height'].forEach(id=>{
+  ['creator-filename','creator-histoire-content','creator-espagnol-content','creator-geo-title','creator-geo-description','creator-geo-instructions','creator-geo-label','creator-geo-answers','creator-geo-tolerance','creator-geo-text'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     el.addEventListener('input',creatorMarkDirty);
   });
@@ -5602,30 +5590,29 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
         return {x:x,y:y};
       });
       const center=geoPointsCenter(points);
-      return {id:id,type:type,label:String(item.label||'Zone dessinée').trim(),x:center.x,y:center.y,points:points,color:geoSymbolColor(item.color||'#0f766e'),opacity:geoNumber(item.opacity,8,80,28)};
+      return {id:id,type:type,label:String(item.label||'Zone dessinée').trim(),x:center.x,y:center.y,points:points,color:geoSymbolColor(item.color||'#0f766e'),opacity:geoNumber(item.opacity,8,80,28),visible:item.visible!==false};
     }
     const x=Number(item.x),y=Number(item.y);
     if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>100||y<0||y>100)throw new Error('Coordonnées invalides pour « '+id+' ».');
     if(type==='figure'){
       const label=String(item.label||'').trim();if(!label)throw new Error('La figure « '+id+' » n’a pas de nom.');
-      return {id:id,type:type,label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),size:geoNumber(item.size,1,180,100),tolerance:geoNumber(item.tolerance,1,25,7),answers:Array.isArray(item.answers)?item.answers.map(String):[]};
+      return {id:id,type:type,label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),size:geoNumber(item.size,1,180,100),tolerance:geoNumber(item.tolerance,1,25,7),answers:Array.isArray(item.answers)?item.answers.map(String):[],visible:item.visible!==false};
     }
     if(type==='text'){
-      const textValue=String(item.text||'').trim();if(!textValue)throw new Error('La zone « '+id+' » n’a pas de texte.');
-      const width=geoNumber(item.width,5,100,25),height=geoNumber(item.height,5,100,15);
-      return {id:id,type:type,label:String(item.label||textValue),text:textValue,x:Math.min(x,100-width),y:Math.min(y,100-height),width:width,height:height,color:geoSymbolColor(item.color||'#312e81'),backgroundColor:geoSymbolColor(item.backgroundColor||'#eef2ff'),backgroundOpacity:geoNumber(item.backgroundOpacity,20,100,85)};
+      const textValue=String(item.text||item.label||'').trim();if(!textValue)throw new Error('Le figuré textuel « '+id+' » n’a pas de nom.');
+      return {id:id,type:type,label:String(item.label||textValue),text:textValue,x:x,y:y,visible:item.visible!==false};
     }
     const x2=Number(item.x2),y2=Number(item.y2);
     if(!Number.isFinite(x2)||!Number.isFinite(y2)||x2<0||x2>100||y2<0||y2>100)throw new Error('La pointe de la flèche « '+id+' » est hors de la carte.');
     if(Math.hypot(x2-x,y2-y)<0.5)throw new Error('La flèche « '+id+' » est trop courte.');
-    return {id:id,type:type,x:x,y:y,x2:x2,y2:y2,color:geoSymbolColor(item.color||'#be123c'),width:geoNumber(item.width,1,8,3)};
+    return {id:id,type:type,x:x,y:y,x2:x2,y2:y2,color:geoSymbolColor(item.color||'#be123c'),width:geoNumber(item.width,1,8,3),visible:item.visible!==false};
   });
   if(!items.some(item=>item.type==='figure')&&!items.some(item=>item.type==='text'))throw new Error('La carte doit contenir au moins une figure ou une zone de texte pour proposer un exercice.');
   return {format:'vocarace.geo.v1',version:Number(raw.version)||1,id:String(raw.id||raw.name||sourcePath||'geo-card'),name:String(raw.name||raw.title||sourcePath.split('/').pop()||'Carte sans titre'),title:String(raw.title||raw.name||sourcePath.split('/').pop()||'Carte sans titre'),description:String(raw.description||''),instructions:String(raw.instructions||''),image:{src:imageSrc,filename:String(rawImage.filename||'image'),mimeType:String(rawImage.mimeType||''),width:Number(rawImage.width)||0,height:Number(rawImage.height)||0},items:items};
 }
 function geoShuffle(items){return [...items].sort(()=>Math.random()-.5);}
-function geoFigures(map){return map.items.filter(item=>item.type==='figure');}
-function geoTextZones(map){return map.items.filter(item=>item.type==='text');}
+function geoFigures(map){return map.items.filter(item=>item.type==='figure'&&item.visible!==false);}
+function geoTextZones(map){return map.items.filter(item=>item.type==='text'&&item.visible!==false);}
 function geoColorWithAlpha(value,opacity,fallback='#eef2ff'){
   const hex=geoSymbolColor(value||fallback).slice(1);
   const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
@@ -5655,6 +5642,7 @@ function geoRenderAnnotations(container,items,selectedIndex=null,prefix='map',in
     svg.appendChild(line);
   };
   (Array.isArray(items)?items:[]).forEach((item,index)=>{
+    if(item.visible===false)return;
     if(item.type==='arrow')addArrow(item,index,false);
     else if(item.type==='area'){
       const points=Array.isArray(item.points)?item.points:[];if(points.length<3)return;
@@ -5678,7 +5666,7 @@ function geoRenderAnnotations(container,items,selectedIndex=null,prefix='map',in
   }
   container.appendChild(svg);
   (Array.isArray(items)?items:[]).forEach((item,index)=>{
-    if(item.type!=='area')return;
+    if(item.visible===false||item.type!=='area')return;
     const center=geoPointsCenter(item.points),label=document.createElement('span');label.className='geo-area-label';label.style.left=center.x+'%';label.style.top=center.y+'%';
     label.style.borderColor=geoSymbolColor(item.color||'#0f766e');label.style.backgroundColor='rgba(255,255,255,.82)';label.style.color='#1e293b';label.textContent=String(item.label||'Zone');label.title=String(item.label||'Zone');
     if(prefix==='creator'&&index===selectedIndex)label.style.outline='2px solid #f59e0b';container.appendChild(label);
@@ -5692,7 +5680,7 @@ function geoCreateMapCard(map,source){
   const title=document.createElement('span');title.className='geo-card-title';title.textContent=map.title;
   const desc=document.createElement('span');desc.className='geo-card-desc';desc.textContent=map.description||'Carte pédagogique';
   const meta=document.createElement('span');meta.className='geo-card-meta';
-  meta.textContent=geoFigures(map).length+' figure(s) · '+geoTextZones(map).length+' zone(s)'+(source.kind==='private'?' · Bibliothèque privée':'');
+  meta.textContent=geoFigures(map).length+' figure(s) · '+geoTextZones(map).length+' figuré(s) textuel(s)'+(source.kind==='private'?' · Bibliothèque privée':'');
   text.append(title,desc,meta);button.append(image,text);button.onclick=()=>showGeoExercises(map,source);
   return button;
 }
@@ -5794,10 +5782,9 @@ function geoRenderStage(){
   }else if(geoCurrentExercise==='zones'){
     geoMarkerOrder.forEach((item,index)=>{
       const button=document.createElement('button');button.type='button';button.className='geo-map-zone';
-      button.style.left=item.x+'%';button.style.top=item.y+'%';button.style.width=item.width+'%';button.style.height=item.height+'%';
-      button.textContent=String(index+1);button.setAttribute('aria-label','Zone '+(index+1)+': '+String(item.text||''));button.title=String(item.text||('Zone '+(index+1)));
+      button.style.left=item.x+'%';button.style.top=item.y+'%';
+      button.textContent=String(index+1);button.setAttribute('aria-label','Point numéroté '+(index+1));button.title=String(item.text||('Point '+(index+1)));
       if(geoCompletedIds.has(item.id))button.classList.add('is-correct');
-      else{button.style.backgroundColor=geoColorWithAlpha(item.backgroundColor,item.backgroundOpacity,'#eef2ff');button.style.color=geoSymbolColor(item.color||'#312e81');button.style.borderColor=geoSymbolColor(item.color||'#312e81');}
       button.onclick=()=>geoAnswerChoice(item.id);overlay.appendChild(button);
     });
   }else if(geoCurrentExercise==='complete'){
@@ -5842,7 +5829,7 @@ function geoRenderQuestion(){
   const prompt=document.getElementById('geo-game-prompt');
   if(geoCurrentExercise==='identify')prompt.textContent='Où se trouve « '+target.label+' » ? Clique sur le bon repère numéroté.';
   else if(geoCurrentExercise==='complete')prompt.textContent='Place l’étiquette « '+target.label+' » au bon endroit sur la carte.';
-  else prompt.textContent='Trouve la zone correspondant à « '+target.text+' » en cliquant sur le rectangle numéroté.';
+  else prompt.textContent='Trouve le figuré textuel « '+target.text+' » en cliquant sur son point numéroté.';
   document.getElementById('geo-game-description').textContent=geoCurrentMap.title+' · '+(geoCurrentSource&&geoCurrentSource.kind==='private'?'Bibliothèque privée':'Carte publique');
   document.getElementById('geo-game-side-instructions').textContent=geoCurrentMap.instructions||geoCurrentMap.description||'Observe la carte et sélectionne la bonne position.';
   const feedback=document.getElementById('geo-game-feedback');feedback.textContent='';feedback.classList.remove('is-error','is-success');
@@ -5867,7 +5854,7 @@ window.startGeoExercise=type=>{
   geoCurrentExercise=type;geoQuestionOrder=geoShuffle(items);geoMarkerOrder=geoShuffle(items);geoQuestionIndex=0;geoCurrentTargetId=null;
   geoScore=0;geoErrors=0;geoSkippedIds=new Set();geoCompletedIds=new Set();geoAttemptsById={};geoPendingContinue=false;
   hideAll();document.getElementById('geo-game-screen').classList.remove('hidden');
-  document.getElementById('geo-game-title').textContent=type==='identify'?'Identifier une figure':type==='complete'?'Compléter la carte':'Retrouver une zone de texte';
+  document.getElementById('geo-game-title').textContent=type==='identify'?'Identifier une figure':type==='complete'?'Compléter la carte':'Retrouver un figuré textuel';
   document.getElementById('geo-game-description').textContent=geoCurrentMap.title;
   geoRenderQuestion();
 };
@@ -5923,7 +5910,7 @@ function geoShowResults(){
   hideAll();document.getElementById('geo-results-screen').classList.remove('hidden');
   const total=geoQuestionOrder.length,accuracy=total?Math.round(geoScore/total*100):0;
   document.getElementById('geo-results-title').textContent=geoScore===total?'Carte maîtrisée':'Exercice terminé';
-  document.getElementById('geo-results-description').textContent=geoCurrentMap.title+' · '+(geoCurrentExercise==='identify'?'Identifier une figure':geoCurrentExercise==='complete'?'Compléter la carte':'Retrouver une zone de texte');
+  document.getElementById('geo-results-description').textContent=geoCurrentMap.title+' · '+(geoCurrentExercise==='identify'?'Identifier une figure':geoCurrentExercise==='complete'?'Compléter la carte':'Retrouver un figuré textuel');
   document.getElementById('geo-result-score').textContent=geoScore+'/'+total;
   document.getElementById('geo-result-errors').textContent=String(geoErrors+geoSkippedIds.size);
   document.getElementById('geo-result-accuracy').textContent=accuracy+' %';
@@ -5962,7 +5949,7 @@ function geoShowResults(){
   hideAll();document.getElementById('geo-results-screen').classList.remove('hidden');
   const total=geoQuestionOrder.length,accuracy=total?Math.round(geoScore/total*100):0;
   document.getElementById('geo-results-title').textContent=geoScore===total?'Carte maîtrisée':'Exercice terminé';
-  document.getElementById('geo-results-description').textContent=geoCurrentMap.title+' · '+(geoCurrentExercise==='identify'?'Identifier une figure':geoCurrentExercise==='complete'?'Compléter la carte':'Retrouver une zone de texte');
+  document.getElementById('geo-results-description').textContent=geoCurrentMap.title+' · '+(geoCurrentExercise==='identify'?'Identifier une figure':geoCurrentExercise==='complete'?'Compléter la carte':'Retrouver un figuré textuel');
   document.getElementById('geo-result-score').textContent=geoScore+'/'+total;
   document.getElementById('geo-result-errors').textContent=String(geoErrors+geoSkippedIds.size);
   document.getElementById('geo-result-accuracy').textContent=accuracy+' %';
@@ -6011,12 +5998,7 @@ window.creatorDeselectGeoItem=()=>{
         ||document.getElementById('creator-geo-answers').value.split(',').map(v=>v.trim()).filter(Boolean).join('|')!==(Array.isArray(item.answers)?item.answers:[]).join('|')
         ||Number(document.getElementById('creator-geo-tolerance').value)!==Number(item.tolerance||7);
     }else if(item.type==='text'){
-      changed=document.getElementById('creator-geo-text').value.trim()!==String(item.text||'')
-        ||Number(document.getElementById('creator-geo-width').value)!==Number(item.width||25)
-        ||Number(document.getElementById('creator-geo-height').value)!==Number(item.height||15)
-        ||geoSymbolColor(document.getElementById('creator-geo-zone-bg').value)!==geoSymbolColor(item.backgroundColor||'#eef2ff')
-        ||geoSymbolColor(document.getElementById('creator-geo-zone-text-color').value)!==geoSymbolColor(item.color||'#312e81')
-        ||Number(document.getElementById('creator-geo-zone-opacity').value)!==Number(item.backgroundOpacity||85);
+      changed=document.getElementById('creator-geo-text').value.trim()!==String(item.text||'');
     }else if(item.type==='arrow'){
       changed=geoSymbolColor(document.getElementById('creator-geo-arrow-color').value)!==geoSymbolColor(item.color)
         ||Number(document.getElementById('creator-geo-arrow-width').value)!==Number(item.width||3);
@@ -6029,7 +6011,7 @@ window.creatorDeselectGeoItem=()=>{
   }
   creatorSelectedGeoIndex=null;creatorGeoArrowStart=null;creatorGeoAreaPoints=[];
   document.getElementById('creator-geo-label').value='';document.getElementById('creator-geo-answers').value='';document.getElementById('creator-geo-tolerance').value='7';
-  document.getElementById('creator-geo-text').value='';document.getElementById('creator-geo-width').value='25';document.getElementById('creator-geo-height').value='15';
+  document.getElementById('creator-geo-text').value='';
   document.getElementById('creator-geo-area-label').value='';
   creatorRenderGeoItems();
 };
