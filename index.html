@@ -1729,9 +1729,10 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .creator-geo-figure.symbol-diamond::before{border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .creator-geo-figure.symbol-star::before{border:0;border-radius:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 93%,50% 72%,21% 93%,32% 57%,2% 35%,39% 35%)}
 .creator-geo-figure.symbol-cross::before{border:0;border-radius:0;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
-.creator-geo-zone{position:absolute;z-index:3;display:flex;align-items:flex-start;justify-content:flex-start;overflow:hidden;padding:.25rem;border:2px dashed #312e81;border-radius:.2rem;background:#eef2ff;color:transparent!important;white-space:pre-wrap;font-size:clamp(.58rem,1vw,.8rem);line-height:1.2;pointer-events:auto;cursor:help;transition:color .12s}
-.creator-geo-zone:hover,.creator-geo-zone:focus-visible,.creator-geo-zone:active{color:var(--geo-zone-text-color,#312e81)!important}
-@media(hover:none){.creator-geo-zone{color:var(--geo-zone-text-color,#312e81)!important}}
+.creator-geo-zone{position:absolute;z-index:3;display:block;overflow:visible;padding:0;border:0!important;border-radius:0;background:transparent!important;color:transparent!important;white-space:pre-wrap;font-size:0;line-height:1.2;pointer-events:auto;cursor:help}
+.creator-geo-zone::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#000;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+.creator-geo-zone:hover::after,.creator-geo-zone:focus-visible::after,.creator-geo-zone:active::after{opacity:1}
+@media(hover:none){.creator-geo-zone::after{opacity:1}}
 .creator-geo-item-list{display:grid;gap:.4rem;margin:.75rem 0 0;padding:0;list-style:none}
 .creator-geo-item-row{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;padding:.5rem;border:1px solid #e2e8f0;border-radius:.5rem;font-size:.73rem}
 .creator-geo-item-row span{overflow-wrap:anywhere;line-height:1.4}
@@ -1785,8 +1786,9 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .geo-game-main,.geo-game-side{min-width:0;padding:clamp(.8rem,1.5vw,1.2rem);border:1px solid var(--vr-border);border-radius:.9rem;background:var(--vr-surface)}
 .geo-game-topline{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.8rem}
 .geo-game-count{color:var(--vr-muted,var(--vr-ink));font-size:.78rem;font-weight:800}
-.geo-progress-track{width:100%;height:.5rem;overflow:hidden;border-radius:999px;background:var(--vr-border);margin:.55rem 0 1rem}
-.geo-progress-bar{height:100%;width:0;background:var(--vr-blue);transition:width .2s ease}
+.geo-map-progress-layout{display:grid;grid-template-columns:minmax(0,1fr) .55rem;gap:.65rem;align-items:stretch;width:100%;max-width:900px;margin:0 auto}
+.geo-progress-track{position:relative;width:.55rem;min-height:200px;overflow:hidden;border-radius:999px;background:var(--vr-border);margin:0}
+.geo-progress-bar{position:absolute;left:0;right:0;bottom:0;height:0;width:100%;background:var(--vr-blue);transition:height .2s ease}
 .geo-prompt{margin:0 0 .9rem;font-size:clamp(1rem,2vw,1.3rem);line-height:1.45;font-weight:850;color:var(--vr-ink)}
 .geo-map-stage{position:relative;width:100%;max-width:900px;margin:0 auto;border:1px solid var(--vr-border);border-radius:.65rem;overflow:hidden;background:#edf4f8;touch-action:manipulation}
 .geo-map-stage>img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
@@ -2067,9 +2069,8 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
     <div class="geo-game-layout">
       <section class="geo-game-main">
         <div class="geo-game-topline"><span id="geo-game-counter" class="geo-game-count">Question 1 / 8</span><span id="geo-game-score" class="geo-game-count">0 point</span></div>
-        <div class="geo-progress-track" aria-hidden="true"><div id="geo-game-progress" class="geo-progress-bar"></div></div>
         <p id="geo-game-prompt" class="geo-prompt" aria-live="polite"></p>
-        <div id="geo-game-stage" class="geo-map-stage"></div>
+        <div class="geo-map-progress-layout"><div id="geo-game-stage" class="geo-map-stage"></div><div class="geo-progress-track" role="progressbar" aria-label="Progression de l’exercice" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="geo-game-progress" class="geo-progress-bar"></div></div></div>
         <div id="geo-game-tray" class="geo-map-tray"></div>
         <p id="geo-game-feedback" class="geo-feedback" role="status" aria-live="polite"></p>
         <div class="geo-game-actions"><button id="geo-game-continue" class="geo-primary-btn" type="button" onclick="geoContinue()" hidden>Continuer</button><button id="geo-game-skip" class="geo-secondary-btn" type="button" onclick="geoSkip()">Passer</button></div>
@@ -2412,7 +2413,7 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
                   <div><label for="creator-geo-color">Couleur du figuré</label><input id="creator-geo-color" type="color" value="#312e81" style="width:100%;height:2.55rem;padding:.15rem;border:1px solid #cbd5e1;border-radius:.45rem;background:#fff"></div>
                 </div>
                 <label for="creator-geo-size">Taille du figuré (<output id="creator-geo-size-value">100 %</output>)</label>
-                <input id="creator-geo-size" type="range" min="60" max="180" step="10" value="100" style="width:100%" oninput="document.getElementById('creator-geo-size-value').textContent=this.value+' %'">
+                <input id="creator-geo-size" type="range" min="1" max="180" step="1" value="100" style="width:100%" oninput="document.getElementById('creator-geo-size-value').textContent=this.value+' %'">
                 <p class="creator-panel-help">Choisis la forme et la couleur du repère.</p>
                 <label for="creator-geo-answers">Réponses alternatives (séparées par des virgules)</label>
                 <input id="creator-geo-answers" type="text" maxlength="300" placeholder="ex. capitale, ville principale">
@@ -5238,8 +5239,8 @@ window.creatorSelectGeoItem=index=>{
   document.getElementById('creator-geo-label').value=String(item.label||'');
   document.getElementById('creator-geo-symbol').value=geoSymbolType(item.symbol);
   document.getElementById('creator-geo-color').value=geoSymbolColor(item.color);
-  document.getElementById('creator-geo-size').value=String(geoNumber(item.size,60,180,100));
-  document.getElementById('creator-geo-size-value').textContent=String(geoNumber(item.size,60,180,100))+' %';
+  document.getElementById('creator-geo-size').value=String(geoNumber(item.size,1,180,100));
+  document.getElementById('creator-geo-size-value').textContent=String(geoNumber(item.size,1,180,100))+' %';
   document.getElementById('creator-geo-answers').value=Array.isArray(item.answers)?item.answers.join(', '):'';
   document.getElementById('creator-geo-tolerance').value=String(item.tolerance||7);
   document.getElementById('creator-geo-text').value=String(item.text||'');
@@ -5392,7 +5393,7 @@ function creatorRenderGeoItems(){
       if(item.type==='figure'){
         el.className='creator-geo-figure symbol-'+geoSymbolType(item.symbol)+(index===creatorSelectedGeoIndex?' is-selected':'');
         el.style.left=Number(item.x||0)+'%';el.style.top=Number(item.y||0)+'%';
-        el.style.setProperty('--geo-symbol-color',geoSymbolColor(item.color));el.style.setProperty('--geo-symbol-scale',String(geoNumber(item.size,60,180,100)/100));el.title=String(item.label||'Figure')+' · '+geoSymbolType(item.symbol)+' · '+geoSymbolColor(item.color)+' · taille '+geoNumber(item.size,60,180,100)+' %';
+        el.style.setProperty('--geo-symbol-color',geoSymbolColor(item.color));el.style.setProperty('--geo-symbol-scale',String(geoNumber(item.size,1,180,100)/100));el.title=String(item.label||'Figure')+' · '+geoSymbolType(item.symbol)+' · '+geoSymbolColor(item.color)+' · taille '+geoNumber(item.size,1,180,100)+' %';
         el.appendChild(document.createTextNode(String(item.label||'Figure')));
       }else{
         el.className='creator-geo-zone'+(index===creatorSelectedGeoIndex?' is-selected':'');
@@ -5401,7 +5402,7 @@ function creatorRenderGeoItems(){
         el.style.backgroundColor=geoColorWithAlpha(item.backgroundColor,item.backgroundOpacity,'#eef2ff');
         el.style.setProperty('--geo-zone-text-color',geoSymbolColor(item.color||'#312e81'));
         el.style.borderColor=geoSymbolColor(item.color||'#312e81');
-        el.tabIndex=0;el.setAttribute('aria-label',String(item.text||'Zone de texte'));el.title='Survole pour afficher : '+String(item.text||'Zone de texte');
+        el.tabIndex=0;el.setAttribute('aria-label',String(item.text||'Zone de texte'));
         el.textContent=String(item.text||'Zone de texte');
       }
       overlay.appendChild(el);
@@ -5484,7 +5485,7 @@ function creatorBuildCurrent(){
       if(item.type==='figure'){
         const x=geoNumber(item.x,0,100,NaN),y=geoNumber(item.y,0,100,NaN),label=String(item.label||'').trim();
         if(!label||!Number.isFinite(x)||!Number.isFinite(y))throw new Error('Figure '+(index+1)+' invalide.');
-        return {id:id,type:'figure',label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),size:geoNumber(item.size,60,180,100),answers:Array.isArray(item.answers)?item.answers.map(String):[],tolerance:geoNumber(item.tolerance,1,25,7)};
+        return {id:id,type:'figure',label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),size:geoNumber(item.size,1,180,100),answers:Array.isArray(item.answers)?item.answers.map(String):[],tolerance:geoNumber(item.tolerance,1,25,7)};
       }
       if(item.type==='text'){
         const x=geoNumber(item.x,0,100,NaN),y=geoNumber(item.y,0,100,NaN),textValue=String(item.text||'').trim();
@@ -5607,7 +5608,7 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
     if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>100||y<0||y>100)throw new Error('Coordonnées invalides pour « '+id+' ».');
     if(type==='figure'){
       const label=String(item.label||'').trim();if(!label)throw new Error('La figure « '+id+' » n’a pas de nom.');
-      return {id:id,type:type,label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),size:geoNumber(item.size,60,180,100),tolerance:geoNumber(item.tolerance,1,25,7),answers:Array.isArray(item.answers)?item.answers.map(String):[]};
+      return {id:id,type:type,label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),size:geoNumber(item.size,1,180,100),tolerance:geoNumber(item.tolerance,1,25,7),answers:Array.isArray(item.answers)?item.answers.map(String):[]};
     }
     if(type==='text'){
       const textValue=String(item.text||'').trim();if(!textValue)throw new Error('La zone « '+id+' » n’a pas de texte.');
@@ -5775,6 +5776,7 @@ window.showGeoExercises=(map,source={kind:'public'})=>{
     if(span){if(!span.dataset.baseText)span.dataset.baseText=span.textContent;span.textContent=(item.enabled?item.count+' élément(s). ':'Données nécessaires absentes. ')+span.dataset.baseText;}
   });
 };
+let geoAutoAdvanceToken=0;
 function geoRenderStage(){
   const stage=document.getElementById('geo-game-stage');stage.textContent='';stage.onclick=null;
   const image=document.createElement('img');image.src=geoCurrentMap.image.src;image.alt='Carte interactive : '+geoCurrentMap.title;image.draggable=false;stage.appendChild(image);
@@ -5784,8 +5786,8 @@ function geoRenderStage(){
     geoMarkerOrder.forEach((item,index)=>{
       const button=document.createElement('button');button.type='button';button.className='geo-map-point symbol-'+geoSymbolType(item.symbol);
       button.style.left=item.x+'%';button.style.top=item.y+'%';button.textContent=String(index+1);
-      button.style.setProperty('--geo-symbol-scale',String(geoNumber(item.size,60,180,100)/100));
-      button.setAttribute('aria-label','Repère '+(index+1));button.title='Repère '+(index+1)+' · figuré '+geoSymbolType(item.symbol)+' · taille '+geoNumber(item.size,60,180,100)+' %';
+      button.style.setProperty('--geo-symbol-scale',String(geoNumber(item.size,1,180,100)/100));
+      button.setAttribute('aria-label','Repère '+(index+1));button.title='Repère '+(index+1)+' · figuré '+geoSymbolType(item.symbol)+' · taille '+geoNumber(item.size,1,180,100)+' %';
       if(geoCompletedIds.has(item.id))button.classList.add('is-correct');else button.style.backgroundColor=geoSymbolColor(item.color);
       button.onclick=()=>geoAnswerChoice(item.id);overlay.appendChild(button);
     });
@@ -5813,7 +5815,7 @@ function geoUpdateProgress(){
   const answered=geoCurrentExercise==='complete'?geoCompletedIds.size+geoSkippedIds.size:geoQuestionIndex;
   document.getElementById('geo-game-counter').textContent='Question '+Math.min(total,answered+1)+' / '+total;
   document.getElementById('geo-game-score').textContent=geoScore+' point(s)';
-  document.getElementById('geo-game-progress').style.width=Math.min(100,answered/total*100)+'%';
+  document.getElementById('geo-game-progress').style.height=Math.min(100,answered/total*100)+'%';document.getElementById('geo-game-progress').parentElement.setAttribute('aria-valuenow',String(Math.round(Math.min(100,answered/total*100))));
 }
 function geoCurrentTarget(){
   if(geoCurrentExercise==='complete'){
@@ -5857,6 +5859,7 @@ function geoRenderQuestion(){
 }
 window.startGeoExercise=type=>{
   if(!geoCurrentMap)return;
+  geoAutoAdvanceToken++;
   const items=type==='zones'?geoTextZones(geoCurrentMap):geoFigures(geoCurrentMap);
   if(!['identify','complete','zones'].includes(type)||!items.length){
     document.getElementById('geo-exercise-status').textContent='Cet exercice est indisponible : la carte ne contient pas les données nécessaires.';return;
@@ -5882,9 +5885,11 @@ function geoCorrectAnswer(target){
   if(!target||geoPendingContinue)return;
   if((geoAttemptsById[target.id]||0)===0)geoScore++;
   geoCompletedIds.add(target.id);geoPendingContinue=true;
+  const advanceToken=++geoAutoAdvanceToken;
   const feedback=document.getElementById('geo-game-feedback');feedback.textContent='Correct : '+(target.label||target.text)+'.';feedback.classList.remove('is-error');feedback.classList.add('is-success');
-  document.getElementById('geo-game-continue').hidden=false;document.getElementById('geo-game-skip').hidden=true;
+  document.getElementById('geo-game-continue').hidden=true;document.getElementById('geo-game-skip').hidden=true;
   geoRenderStage();geoUpdateProgress();
+  window.setTimeout(()=>{if(advanceToken===geoAutoAdvanceToken&&geoPendingContinue)window.geoContinue();},650);
 }
 function geoPlaceAtPointer(event){
   if(geoPendingContinue)return;
@@ -5902,6 +5907,7 @@ function geoPlaceAtPointer(event){
 }
 window.geoContinue=()=>{
   if(!geoPendingContinue)return;
+  geoAutoAdvanceToken++;
   geoPendingContinue=false;geoCurrentTargetId=null;
   if(geoCurrentExercise!=='complete')geoQuestionIndex++;
   geoRenderQuestion();
@@ -5950,7 +5956,7 @@ function geoUpdateProgress(){
   const current=geoPendingContinue?Math.max(1,answered):Math.min(total,answered+1);
   document.getElementById('geo-game-counter').textContent='Question '+current+' / '+total;
   document.getElementById('geo-game-score').textContent=geoScore+' point(s)';
-  document.getElementById('geo-game-progress').style.width=Math.min(100,answered/total*100)+'%';
+  document.getElementById('geo-game-progress').style.height=Math.min(100,answered/total*100)+'%';document.getElementById('geo-game-progress').parentElement.setAttribute('aria-valuenow',String(Math.round(Math.min(100,answered/total*100))));
 }
 function geoShowResults(){
   hideAll();document.getElementById('geo-results-screen').classList.remove('hidden');
