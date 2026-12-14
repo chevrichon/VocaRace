@@ -1733,11 +1733,11 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .creator-geo-figure.symbol-text::before{display:block;flex:0 0 5px;width:5px;height:5px;border:0;border-radius:50%;background:#000;box-shadow:none}
 .creator-geo-figure.symbol-text::after{content:attr(data-label);position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);z-index:6;max-width:min(32vw,18rem);padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:.3rem;background:#fff;color:#111827;box-shadow:0 2px 8px #0002;font:700 .75rem/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none}
 .creator-geo-figure.symbol-text:hover::after,.creator-geo-figure.symbol-text:focus-visible::after{opacity:1;visibility:visible}
-.creator-geo-text-point{position:absolute;z-index:4;display:block;width:24px;height:24px;transform:translate(-50%,-50%);overflow:visible;border:0!important;border-radius:50%;background:transparent!important;color:transparent!important;font-size:0;cursor:help;pointer-events:auto}
-.creator-geo-text-point::before{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:#000;pointer-events:none}
-.creator-geo-text-point::after{content:attr(data-label);position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);z-index:6;max-width:min(32vw,18rem);padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:.3rem;background:#fff;color:#111827;box-shadow:0 2px 8px #0002;font:700 .75rem/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none}
-.creator-geo-text-point:hover::after,.creator-geo-text-point:focus-visible::after,.creator-geo-text-point:active::after{opacity:1;visibility:visible;pointer-events:auto}
-.creator-geo-text-point.is-selected{outline:2px solid #f59e0b;outline-offset:-1px}
+.geo-map-place-point{position:absolute;z-index:4;display:block;width:24px;height:24px;transform:translate(-50%,-50%);overflow:visible;border:0!important;border-radius:50%;background:transparent!important;color:transparent!important;font-size:0;cursor:help;pointer-events:auto}
+.geo-map-place-point::before{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:#000;pointer-events:none}
+.geo-map-place-point::after{content:attr(data-label);position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);z-index:6;max-width:min(32vw,18rem);padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:.3rem;background:#fff;color:#111827;box-shadow:0 2px 8px #0002;font:700 .75rem/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none}
+.geo-map-place-point:hover::after,.geo-map-place-point:focus-visible::after,.geo-map-place-point:active::after{opacity:1;visibility:visible;pointer-events:auto}
+.geo-map-place-point.is-selected{outline:2px solid #f59e0b;outline-offset:-1px}
 .creator-geo-item-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;max-width:100%}
 .creator-geo-item-actions button{padding:.35rem .45rem;border:1px solid #cbd5e1;border-radius:.4rem;background:#f8fafc;color:#172033;font-size:.68rem;font-weight:800;cursor:pointer}
 .creator-geo-item-actions button[aria-pressed="false"]{background:#e2e8f0;color:#64748b}
@@ -2412,15 +2412,15 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
               </div>
               <p id="creator-geo-selection-status" class="creator-panel-help" role="status" aria-live="polite">Mode ajout : renseigne un élément puis clique sur la carte.</p>
                             <div id="creator-geo-figure-controls" class="creator-geo-control-group">
-                <label for="creator-geo-label">Nom de la figure</label>
+                <label for="creator-geo-label">Nom du lieu ou de la figure</label>
                 <input id="creator-geo-label" type="text" maxlength="60" placeholder="ex. Paris">
                 <div id="creator-geo-symbol-controls" class="creator-geo-tools" style="margin-top:.7rem">
-                  <div><label for="creator-geo-symbol">Figuré ponctuel</label><select id="creator-geo-symbol" onchange="creatorUpdateGeoSymbolControls()" style="width:100%;padding:.55rem;border:1px solid #cbd5e1;border-radius:.45rem;background:#fff;color:#1e293b"><option value="circle">Rond</option><option value="square">Carré</option><option value="triangle">Triangle</option><option value="diamond">Losange</option><option value="star">Étoile</option><option value="cross">Croix</option><option value="text">Texte (point noir, nom au survol)</option></select></div>
+                  <div><label for="creator-geo-symbol">Figuré ponctuel</label><select id="creator-geo-symbol" onchange="creatorUpdateGeoSymbolControls()" style="width:100%;padding:.55rem;border:1px solid #cbd5e1;border-radius:.45rem;background:#fff;color:#1e293b"><option value="circle">Rond</option><option value="square">Carré</option><option value="triangle">Triangle</option><option value="diamond">Losange</option><option value="star">Étoile</option><option value="cross">Croix</option><option value="text">Nom de lieu (point noir, nom au survol)</option></select></div>
                   <div><label for="creator-geo-color">Couleur du figuré</label><input id="creator-geo-color" type="color" value="#312e81" style="width:100%;height:2.55rem;padding:.15rem;border:1px solid #cbd5e1;border-radius:.45rem;background:#fff"></div>
                 </div>
                 <label for="creator-geo-size">Taille du figuré (<output id="creator-geo-size-value">100 %</output>)</label>
                 <input id="creator-geo-size" type="range" min="1" max="180" step="1" value="100" style="width:100%" oninput="document.getElementById('creator-geo-size-value').textContent=this.value+' %'">
-                <p id="creator-geo-symbol-help" class="creator-panel-help">Choisis « Texte » pour afficher un point noir et son nom au survol. Ce point sert d’annotation et ne sera pas demandé dans « Compléter la carte ».</p>
+                <p id="creator-geo-symbol-help" class="creator-panel-help">Choisis « Nom de lieu » : le point noir reste visible et le nom apparaît au survol. Ce repère s’affiche dans les exercices, mais n’est pas lui-même une question.</p>
                 <label for="creator-geo-answers">Réponses alternatives (séparées par des virgules)</label>
                 <input id="creator-geo-answers" type="text" maxlength="300" placeholder="ex. capitale, ville principale">
                 <label for="creator-geo-tolerance">Tolérance de placement (%)</label>
@@ -2458,7 +2458,7 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
                 <img id="creator-geo-preview-image" alt="Image de fond de la carte">
                 <div id="creator-geo-overlays" class="creator-geo-overlays"></div>
               </div>
-              <p class="creator-panel-help">Figuré ponctuel (forme ou texte au survol) : un clic pour placer. Le point textuel reste noir et son nom apparaît au survol. Flèche : deux clics. Zone dessinée : clique sur ses sommets puis termine-la. Pour déplacer un élément, sélectionne-le dans la liste et clique sur sa nouvelle position.</p>
+              <p class="creator-panel-help">Figuré ponctuel (symbole ou nom de lieu au survol) : un clic pour placer. Un nom de lieu apparaît comme un point noir et son libellé s’affiche au survol. Flèche : deux clics. Zone dessinée : clique sur ses sommets puis termine-la. Pour déplacer un élément, sélectionne-le dans la liste et clique sur sa nouvelle position.</p>
             </div>
           </div>
         </div>
@@ -4838,8 +4838,8 @@ window.creatorUpdateGeoSymbolControls=()=>{
   });
   const help=document.getElementById('creator-geo-symbol-help');
   if(help)help.textContent=textPoint
-    ?'Le point reste noir et le nom apparaît au survol. Cette annotation est ignorée dans « Compléter la carte ».'
-    :'Choisis « Texte » pour afficher un point noir et son nom au survol. Ce point sert d’annotation et ne sera pas demandé dans « Compléter la carte ».';
+    ?'Nom de lieu : le point noir reste visible et le nom apparaît au survol. Ce repère s’affiche dans les exercices, mais n’est pas une question.'
+    :'Choisis « Nom de lieu » pour ajouter un repère noir dont le nom apparaît au survol.';
 };
 window.creatorSetGeoMode=(mode,preserveSelection=false)=>{
   creatorGeoMode=['figure','arrow','area'].includes(mode)?mode:'figure';
@@ -5009,7 +5009,7 @@ function creatorRenderEditorPreview(){
     const figures=creatorGeoItems.filter(item=>item.type==='figure'&&geoSymbolType(item.symbol)!=='text').length,textMarkers=creatorGeoItems.filter(item=>item.type==='figure'&&geoSymbolType(item.symbol)==='text').length;
     const arrows=creatorGeoItems.filter(item=>item.type==='arrow').length,areas=creatorGeoItems.filter(item=>item.type==='area').length;
     const summary={format:'vocarace.geo.v1',version:1,id:base||'nouvelle-carte',title:document.getElementById('creator-geo-title')?.value||base,description:document.getElementById('creator-geo-description')?.value||'',instructions:document.getElementById('creator-geo-instructions')?.value||'',image:creatorGeoImageData?{filename:creatorGeoImageName,width:image?.naturalWidth||0,height:image?.naturalHeight||0,embedded:true}:null,items:creatorGeoItems};
-    out.textContent=JSON.stringify(summary,null,2)+'\n\n'+figures+' figuré(s) ponctuel(s) · '+textMarkers+' point(s) avec nom au survol · '+arrows+' flèche(s) · '+areas+' zone(s) dessinée(s)';
+    out.textContent=JSON.stringify(summary,null,2)+'\n\n'+figures+' figuré(s) ponctuel(s) · '+textMarkers+' nom(s) de lieu · '+arrows+' flèche(s) · '+areas+' zone(s) dessinée(s)';
   }
 }
 function creatorLibraryTitle(entry){
@@ -5177,7 +5177,7 @@ window.creatorSelectGeoItem=index=>{
   const mode=item.type==='figure'?'figure':item.type==='arrow'?'arrow':'area';
   window.creatorSetGeoMode(mode,true);
   const status=document.getElementById('creator-geo-selection-status');
-  if(status)status.textContent='Sélection : '+({figure:geoSymbolType(item.symbol)==='text'?'figuré ponctuel (texte au survol)':'figuré ponctuel',arrow:'flèche',area:'zone dessinée'}[mode])+'. Clique sur la carte pour déplacer l’élément.';
+  if(status)status.textContent='Sélection : '+({figure:geoSymbolType(item.symbol)==='text'?'figuré ponctuel (nom de lieu au survol)':'figuré ponctuel',arrow:'flèche',area:'zone dessinée'}[mode])+'. Clique sur la carte pour déplacer l’élément.';
   creatorRenderGeoItems();
 };
 window.creatorApplySelectedGeoProperties=()=>{
@@ -5213,7 +5213,7 @@ window.creatorDeleteSelectedGeo=()=>{
 };
 window.creatorGeoStageClick=event=>{
   if(!creatorGeoImageData)return;
-  if(event.target&&event.target.closest&&event.target.closest('.creator-geo-figure,.creator-geo-text-point'))return;
+  if(event.target&&event.target.closest&&event.target.closest('.creator-geo-figure,.geo-map-place-point'))return;
   const stage=document.getElementById('creator-geo-stage'),rect=stage.getBoundingClientRect();
   if(!rect.width||!rect.height)return;
   const x=Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100));
@@ -5318,7 +5318,7 @@ function creatorRenderGeoItems(){
     if(list){
       const row=document.createElement('li');row.className='creator-geo-item-row'+(index===creatorSelectedGeoIndex?' creator-geo-selected':'')+(item.visible===false?' is-hidden':'');
       const label=document.createElement('span');
-      if(item.type==='figure'&&geoSymbolType(item.symbol)==='text')label.textContent='Figuré ponctuel (texte au survol) « '+String(item.label||'').slice(0,80)+' »';
+      if(item.type==='figure'&&geoSymbolType(item.symbol)==='text')label.textContent='Figuré ponctuel — nom de lieu « '+String(item.label||'').slice(0,80)+' »';
       else if(item.type==='figure')label.textContent='Figuré ponctuel « '+String(item.label||'')+' » · '+({circle:'rond',square:'carré',triangle:'triangle',diamond:'losange',star:'étoile',cross:'croix'}[geoSymbolType(item.symbol)])+' · '+geoSymbolColor(item.color);
       else if(item.type==='arrow')label.textContent='Flèche · '+geoSymbolColor(item.color)+' · '+item.x+','+item.y+' → '+item.x2+','+item.y2;
       else label.textContent='Zone dessinée « '+String(item.label||'')+' » · '+(Array.isArray(item.points)?item.points.length:0)+' sommets · '+geoSymbolColor(item.color);
@@ -5523,7 +5523,7 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
       return {id:id,type:type,label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),size:geoNumber(item.size,1,180,100),tolerance:geoNumber(item.tolerance,1,25,7),answers:Array.isArray(item.answers)?item.answers.map(String):[],visible:item.visible!==false};
     }
     if(type==='text'){
-      const textValue=String(item.text||item.label||'').trim();if(!textValue)throw new Error('Le figuré ponctuel avec texte « '+id+' » n’a pas de nom.');
+      const textValue=String(item.text||item.label||'').trim();if(!textValue)throw new Error('Le figuré ponctuel de nom de lieu « '+id+' » n’a pas de nom.');
       const legacyRectangle=Number.isFinite(Number(item.width))&&Number.isFinite(Number(item.height));
       const pointX=legacyRectangle?Math.min(100,x+geoNumber(item.width,5,100,25)/2):x;
       const pointY=legacyRectangle?Math.min(100,y+geoNumber(item.height,5,100,15)/2):y;
@@ -5592,10 +5592,10 @@ function geoRenderAnnotations(container,items,selectedIndex=null,prefix='map',in
     }
   }
   container.appendChild(svg);
-  if(prefix==='game'&&geoCurrentExercise==='identify'){
+  if(prefix==='game'){
     (Array.isArray(items)?items:[]).forEach(item=>{
       if(item.visible===false||item.type!=='figure'||geoSymbolType(item.symbol)!=='text')return;
-      const point=document.createElement('span');point.className='geo-map-text-point';
+      const point=document.createElement('span');point.className='geo-map-place-point';
       point.style.left=Number(item.x||0)+'%';point.style.top=Number(item.y||0)+'%';
       point.dataset.label=String(item.label||'Figuré ponctuel');
       point.tabIndex=0;point.setAttribute('aria-label',point.dataset.label);
@@ -5617,7 +5617,7 @@ function geoCreateMapCard(map,source){
   const title=document.createElement('span');title.className='geo-card-title';title.textContent=map.title;
   const desc=document.createElement('span');desc.className='geo-card-desc';desc.textContent=map.description||'Carte pédagogique';
   const meta=document.createElement('span');meta.className='geo-card-meta';
-  meta.textContent=(geoFigures(map).length+geoTextPoints(map).length)+' figuré(s) ponctuel(s) · '+geoTextPoints(map).length+' point(s) avec nom au survol'+(source.kind==='private'?' · Bibliothèque privée':'');
+  meta.textContent=(geoFigures(map).length+geoTextPoints(map).length)+' figuré(s) ponctuel(s) · '+geoTextPoints(map).length+' nom(s) de lieu'+(source.kind==='private'?' · Bibliothèque privée':'');
   text.append(title,desc,meta);button.append(image,text);button.onclick=()=>showGeoExercises(map,source);
   return button;
 }
