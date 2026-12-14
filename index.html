@@ -2336,8 +2336,8 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
     </nav>
     <section id="creator-owner-permissions" class="creator-owner-permissions" hidden>
       <h3>Permissions des éditeurs</h3>
-      <p class="creator-panel-help">Seul le créateur peut autoriser ou retirer un compte. Colle ici l’UID Firebase de la personne — pas son pseudo.</p>
-      <div class="creator-permission-form"><input id="creator-grant-uid" type="text" maxlength="128" placeholder="UID Firebase du compte à autoriser" autocomplete="off"><button type="button" class="creator-panel-btn primary" onclick="creatorGrantEditor()">Autoriser</button></div>
+      <p class="creator-panel-help">Seul le créateur peut autoriser ou retirer un compte. Saisis le pseudo exact utilisé dans VocaRace.</p>
+      <div class="creator-permission-form"><input id="creator-grant-pseudo" type="text" maxlength="20" placeholder="Pseudo VocaRace" autocomplete="off" onkeydown="if(event.key==='Enter')creatorGrantEditor()"><button type="button" class="creator-panel-btn primary" onclick="creatorGrantEditor()">Autoriser</button></div>
       <div id="creator-permission-status" class="creator-panel-status" role="status"></div>
       <div id="creator-permission-list" class="creator-permission-list"></div>
     </section>
@@ -4808,31 +4808,67 @@ function creatorRenderGeoItems(){
   if(list&&!creatorGeoItems.length){const empty=document.createElement('li');empty.className='creator-geo-empty';empty.textContent='Aucun élément placé.';list.appendChild(empty);}
 }
 async function creatorLoadPermissions(){
-  const container=document.getElementById('creator-permission-list');container.textContent='Chargement…';
+  const container=document.getElementById('creator-permission-list');
+  container.textContent='Chargement…';
   try{
-    const access=await creatorCheckAccess();if(!access.owner)throw new Error('Seul le créateur gère les permissions.');
-    const snap=await db.ref('creatorEditors').once('value'),raw=snap.val()||{};
+    const access=await creatorCheckAccess();
+    if(!access.owner)throw new Error('Seul le créateur gère les permissions.');
+    const [editorsSnapshot,profilesSnapshot]=await Promise.all([
+      db.ref('creatorEditors').once('value'),
+      db.ref('profiles').once('value')
+    ]);
+    const editors=editorsSnapshot.val()||{};
+    const profiles=profilesSnapshot.val()||{};
+    const enabled=Object.keys(editors).filter(uid=>editors[uid]===true);
     container.textContent='';
-    const enabled=Object.keys(raw).filter(uid=>raw[uid]===true);
-    if(!enabled.length){const p=document.createElement('p');p.className='creator-panel-help';p.textContent='Aucun autre éditeur autorisé.';container.appendChild(p);return;}
+    if(!enabled.length){
+      const p=document.createElement('p');p.className='creator-panel-help';
+      p.textContent='Aucun autre éditeur autorisé.';container.appendChild(p);return;
+    }
     enabled.forEach(uid=>{
+      const profile=profiles[uid]||{};
+      const pseudo=String(profile.pseudo||'Pseudo non enregistré').trim();
       const row=document.createElement('div');row.className='creator-permission-row';
-      const code=document.createElement('code');code.textContent=uid;
-      const revoke=document.createElement('button');revoke.type='button';revoke.className='creator-panel-btn danger';revoke.textContent='Retirer';revoke.onclick=()=>creatorRevokeEditor(uid);
-      row.append(code,revoke);container.appendChild(row);
+      const name=document.createElement('span');name.textContent=pseudo;
+      const revoke=document.createElement('button');revoke.type='button';
+      revoke.className='creator-panel-btn danger';revoke.textContent='Retirer';
+      revoke.setAttribute('aria-label','Retirer l’accès de '+pseudo);
+      revoke.onclick=()=>creatorRevokeEditor(uid);
+      row.append(name,revoke);container.appendChild(row);
     });
-  }catch(error){container.textContent='Lecture des permissions impossible : '+(error.message||String(error));}
+  }catch(error){
+    const message=String(error&&error.message||error);
+    container.textContent=message.includes('PERMISSION_DENIED')
+      ?'Lecture des pseudos refusée par Firebase. Publie les règles mises à jour de database.rules.json dans Firebase Console, puis réessaie.'
+      :'Lecture des permissions impossible : '+message;
+  }
 }
 window.creatorGrantEditor=async()=>{
-  const status=document.getElementById('creator-permission-status'),input=document.getElementById('creator-grant-uid');
-  const uid=input.value.trim();
-  if(!/^[A-Za-z0-9:_-]{8,128}$/.test(uid)){status.textContent='UID invalide. Utilise l’identifiant Firebase complet.';return;}
+  const status=document.getElementById('creator-permission-status');
+  const input=document.getElementById('creator-grant-pseudo');
+  const pseudo=input.value.trim().slice(0,20);
+  if(!pseudo){status.textContent='Saisis le pseudo VocaRace à autoriser.';return;}
   try{
-    const access=await creatorCheckAccess();if(!access.owner)throw new Error('Seul le créateur peut autoriser un éditeur.');
-    if(uid===access.user.uid)throw new Error('Le créateur possède déjà les droits complets.');
+    const access=await creatorCheckAccess();
+    if(!access.owner)throw new Error('Seul le créateur peut autoriser un éditeur.');
+    const profilesSnapshot=await db.ref('profiles').once('value');
+    const profiles=profilesSnapshot.val()||{};
+    const normalizePseudo=value=>String(value||'').trim().normalize('NFC').toLocaleLowerCase('fr-FR');
+    const matches=Object.entries(profiles).filter(([,profile])=>profile&&normalizePseudo(profile.pseudo)===normalizePseudo(pseudo));
+    if(!matches.length)throw new Error('Aucun compte trouvé pour « '+pseudo+' ». Vérifie le pseudo et demande à la personne de créer son compte VocaRace.');
+    if(matches.length>1)throw new Error('Plusieurs comptes correspondent à ce pseudo. Il doit être unique dans les profils VocaRace.');
+    const [uid,profile]=matches[0];
+    if(uid===access.user.uid)throw new Error('Tu es le créateur et possèdes déjà tous les droits.');
     await db.ref('creatorEditors/'+uid).set(true);
-    input.value='';status.textContent='Compte autorisé.';await creatorLoadPermissions();
-  }catch(error){status.textContent='Autorisation impossible : '+(error.message||String(error));}
+    input.value='';
+    status.textContent='Accès accordé à « '+String(profile.pseudo||pseudo)+' ».';
+    await creatorLoadPermissions();
+  }catch(error){
+    const message=String(error&&error.message||error);
+    status.textContent=message.includes('PERMISSION_DENIED')
+      ?'Recherche des pseudos refusée par Firebase. Publie les règles mises à jour de database.rules.json dans Firebase Console, puis réessaie.'
+      :'Autorisation impossible : '+message;
+  }
 };
 window.creatorRevokeEditor=async uid=>{
   try{
