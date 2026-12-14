@@ -2458,7 +2458,7 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
                 <img id="creator-geo-preview-image" alt="Image de fond de la carte">
                 <div id="creator-geo-overlays" class="creator-geo-overlays"></div>
               </div>
-              <p class="creator-panel-help">Figure et figuré textuel : un clic pour placer. Le point textuel reste noir et son nom apparaît au survol. Flèche : deux clics. Zone dessinée : clique sur ses sommets puis termine-la. Pour déplacer un élément, sélectionne-le dans la liste et clique sur sa nouvelle position.</p>
+              <p class="creator-panel-help">Figuré ponctuel (forme ou texte au survol) : un clic pour placer. Le point textuel reste noir et son nom apparaît au survol. Flèche : deux clics. Zone dessinée : clique sur ses sommets puis termine-la. Pour déplacer un élément, sélectionne-le dans la liste et clique sur sa nouvelle position.</p>
             </div>
           </div>
         </div>
@@ -4778,6 +4778,7 @@ window.creatorResetEditor=()=>{
   document.getElementById('creator-espagnol-content').value='';
   document.getElementById('creator-geo-label').value='';
   document.getElementById('creator-geo-symbol').value='circle';
+  window.creatorUpdateGeoSymbolControls();
   document.getElementById('creator-geo-color').value='#312e81';
   creatorResetGeo();creatorSetType('histoire');creatorSetStatus('Nouveau fichier prêt.',false);
 };
@@ -4966,6 +4967,7 @@ function creatorClearDraftFields(){
   document.getElementById('creator-geo-size').value='100';
   document.getElementById('creator-geo-size-value').textContent='100 %';
   document.getElementById('creator-geo-symbol').value='circle';
+  window.creatorUpdateGeoSymbolControls();
   document.getElementById('creator-geo-color').value='#312e81';
   document.getElementById('creator-geo-arrow-color').value='#be123c';
   document.getElementById('creator-geo-arrow-width').value='3';
@@ -5521,7 +5523,7 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
       return {id:id,type:type,label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),size:geoNumber(item.size,1,180,100),tolerance:geoNumber(item.tolerance,1,25,7),answers:Array.isArray(item.answers)?item.answers.map(String):[],visible:item.visible!==false};
     }
     if(type==='text'){
-      const textValue=String(item.text||item.label||'').trim();if(!textValue)throw new Error('Le figuré textuel « '+id+' » n’a pas de nom.');
+      const textValue=String(item.text||item.label||'').trim();if(!textValue)throw new Error('Le figuré ponctuel avec texte « '+id+' » n’a pas de nom.');
       const legacyRectangle=Number.isFinite(Number(item.width))&&Number.isFinite(Number(item.height));
       const pointX=legacyRectangle?Math.min(100,x+geoNumber(item.width,5,100,25)/2):x;
       const pointY=legacyRectangle?Math.min(100,y+geoNumber(item.height,5,100,15)/2):y;
