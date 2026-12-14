@@ -2882,7 +2882,7 @@ window.showHistoryTimelineChooser=async()=>{
   choices.textContent='';results.textContent='';status.textContent='Chargement des listes…';
   let publicNames=[];
   try{
-    const files=await fetchJsonFrom([HISTORY_LISTS_JSON,GH_RAW+'histoire/histoire_lists.json']);
+    const files=await fetchJsonFrom([HISTORY_LISTS_JSON,GH_RAW+'histoire_lists.json']);
     if(Array.isArray(files))publicNames=files.filter(name=>typeof name==='string'&&name.toLowerCase().endsWith('.histoire'));
   }catch(error){console.info('Manifestes d’histoire publics indisponibles pour la frise.');}
   const privateEntries=await creatorGetPrivateGameEntries('.histoire');
@@ -3029,7 +3029,7 @@ async function loadHistoryListsInto(containerId,pickerId,builtinId){
   cont.innerHTML='<div class="rooms-loading"><div class="spinner"></div> Chargement des chronologies...</div>';
   let names=[];
   try{
-    const files=await fetchJsonFrom([HISTORY_LISTS_JSON,GH_RAW+'histoire/histoire_lists.json']);
+    const files=await fetchJsonFrom([HISTORY_LISTS_JSON,GH_RAW+'histoire_lists.json']);
     if(Array.isArray(files))names=files.filter(name=>typeof name==='string'&&name.toLowerCase().endsWith('.histoire'));
   }catch(error){console.info('Manifestes d’histoire publics indisponibles.');}
   cont.textContent='';
