@@ -86,7 +86,8 @@
         "updatedAt": {
           ".validate": "newData.isNumber()"
         }
-      }
+      },
+      ".read": "auth != null && auth.token.email === 'udfba5682@accounts.vocarace.invalid'"
     },
     "creatorEditors": {
       ".read": "auth != null && auth.token.email === 'udfba5682@accounts.vocarace.invalid'",
