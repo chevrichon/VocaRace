@@ -4554,25 +4554,67 @@ async function creatorCheckAccess(){
     return {allowed:allowed,owner:false,user:user};
   }catch(error){return {allowed:false,owner:false,user:user,error:error};}
 }
+let creatorAccessUiWatch=null;
+let creatorAccessUiGeneration=0;
+function creatorSetAccessButtons(visible){
+  const setVisible=(node,show)=>{
+    if(!node)return;
+    node.classList.toggle('hidden',!show);
+    node.hidden=!show;
+  };
+  setVisible(document.getElementById('creator-panel-open'),visible);
+  setVisible(document.getElementById('creator-home-shortcut'),visible);
+}
+function creatorStopAccessWatch(){
+  if(creatorAccessUiWatch){
+    try{creatorAccessUiWatch.ref.off('value',creatorAccessUiWatch.onValue);}catch(error){}
+    creatorAccessUiWatch=null;
+  }
+}
+function creatorShowAccessError(message){
+  const modal=document.getElementById('voca-account-modal');
+  const status=document.getElementById('voca-account-message');
+  if(!modal||!status||modal.classList.contains('hidden')||modal.style.display==='none')return;
+  status.textContent=message;
+}
 async function refreshCreatorAccessUI(){
-  const button=document.getElementById('creator-panel-open');
-  const homeButton=document.getElementById('creator-home-shortcut');
+  const generation=++creatorAccessUiGeneration;
   const uidRow=document.getElementById('creator-account-uid-row');
   const uidText=document.getElementById('creator-account-uid');
   const user=auth&&auth.currentUser;
-  if(uidRow)uidRow.classList.toggle('hidden',!(user&&!user.isAnonymous));
-  if(uidText)uidText.textContent=user&&!user.isAnonymous?user.uid:'';
-  const setVisible=(node,visible)=>{
-    if(!node)return;
-    node.classList.toggle('hidden',!visible);
-    node.hidden=!visible;
-  };
-  if(!user||user.isAnonymous){setVisible(button,false);setVisible(homeButton,false);return;}
-  const access=await creatorCheckAccess();
-  if(auth.currentUser&&auth.currentUser.uid===user.uid){
-    setVisible(button,access.allowed);
-    setVisible(homeButton,access.allowed);
+  const member=!!(user&&!user.isAnonymous);
+  if(uidRow){uidRow.classList.toggle('hidden',!member);uidRow.hidden=!member;}
+  if(uidText)uidText.textContent=member?user.uid:'';
+  creatorSetAccessButtons(false);
+  creatorStopAccessWatch();
+  if(!member||!db)return;
+  if(creatorIsOwner(user)){
+    creatorSetAccessButtons(true);
+    return;
   }
+  const watchedUid=user.uid;
+  const ref=db.ref('creatorEditors/'+watchedUid);
+  const onValue=snapshot=>{
+    if(generation!==creatorAccessUiGeneration)return;
+    const current=auth&&auth.currentUser;
+    if(!current||current.isAnonymous||current.uid!==watchedUid)return;
+    const allowed=snapshot.val()===true;
+    creatorSetAccessButtons(allowed);
+    if(allowed){
+      const status=document.getElementById('voca-account-message');
+      const modal=document.getElementById('voca-account-modal');
+      if(status&&modal&&!modal.classList.contains('hidden')&&modal.style.display!=='none'&&
+         /atelier|permission|autorisé|firebase/i.test(status.textContent||''))status.textContent='';
+    }
+  };
+  const onError=error=>{
+    if(generation!==creatorAccessUiGeneration)return;
+    creatorSetAccessButtons(false);
+    const detail=error&&error.code?String(error.code):String(error&&error.message||error||'erreur inconnue');
+    creatorShowAccessError('Impossible de vérifier l’accès à l’atelier ('+detail+'). Vérifie les règles Firebase de creatorEditors, puis ferme et rouvre Compte.');
+  };
+  creatorAccessUiWatch={uid:watchedUid,ref:ref,onValue:onValue};
+  ref.on('value',onValue,onError);
 }
 window.openCreatorPanel=async()=>{
   const access=await creatorCheckAccess();
