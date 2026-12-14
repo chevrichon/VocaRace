@@ -1723,13 +1723,15 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .geo-drawing-layer{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .geo-area-label{position:absolute;z-index:1;transform:translate(-50%,-50%);max-width:40%;overflow:hidden;text-overflow:ellipsis;padding:.2rem .35rem;border:1px solid;border-radius:.25rem;font-size:clamp(.58rem,1vw,.78rem);font-weight:850;white-space:nowrap;pointer-events:none}
 .creator-geo-figure{z-index:3;position:absolute;display:inline-flex;align-items:center;gap:.3rem;transform:translate(-50%,-50%);padding:.22rem .38rem;border:2px solid #fff;border-radius:999px;background:#312e81;color:#fff;box-shadow:0 1px 5px #0009;font-size:clamp(.58rem,1vw,.8rem);font-weight:900;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
-.creator-geo-figure::before{content:"";display:block;flex:0 0 .62rem;width:.62rem;height:.62rem;border:1px solid #fff;border-radius:50%;background:var(--geo-symbol-color,#312e81);box-shadow:0 0 0 1px #0f172a55}
+.creator-geo-figure::before{content:"";display:block;flex:0 0 calc(.62rem * var(--geo-symbol-scale,1));width:calc(.62rem * var(--geo-symbol-scale,1));height:calc(.62rem * var(--geo-symbol-scale,1));border:1px solid #fff;border-radius:50%;background:var(--geo-symbol-color,#312e81);box-shadow:0 0 0 1px #0f172a55}
 .creator-geo-figure.symbol-square::before{border-radius:.08rem}
 .creator-geo-figure.symbol-triangle::before{border:0;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .creator-geo-figure.symbol-diamond::before{border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .creator-geo-figure.symbol-star::before{border:0;border-radius:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 93%,50% 72%,21% 93%,32% 57%,2% 35%,39% 35%)}
 .creator-geo-figure.symbol-cross::before{border:0;border-radius:0;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
-.creator-geo-zone{position:absolute;z-index:3;display:flex;align-items:flex-start;justify-content:flex-start;overflow:hidden;padding:.25rem;border:2px dashed #312e81;border-radius:.2rem;background:#eef2ff;color:#312e81;white-space:pre-wrap;font-size:clamp(.58rem,1vw,.8rem);line-height:1.2}
+.creator-geo-zone{position:absolute;z-index:3;display:flex;align-items:flex-start;justify-content:flex-start;overflow:hidden;padding:.25rem;border:2px dashed #312e81;border-radius:.2rem;background:#eef2ff;color:transparent!important;white-space:pre-wrap;font-size:clamp(.58rem,1vw,.8rem);line-height:1.2;pointer-events:auto;cursor:help;transition:color .12s}
+.creator-geo-zone:hover,.creator-geo-zone:focus-visible,.creator-geo-zone:active{color:var(--geo-zone-text-color,#312e81)!important}
+@media(hover:none){.creator-geo-zone{color:var(--geo-zone-text-color,#312e81)!important}}
 .creator-geo-item-list{display:grid;gap:.4rem;margin:.75rem 0 0;padding:0;list-style:none}
 .creator-geo-item-row{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;padding:.5rem;border:1px solid #e2e8f0;border-radius:.5rem;font-size:.73rem}
 .creator-geo-item-row span{overflow-wrap:anywhere;line-height:1.4}
@@ -1791,7 +1793,7 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .geo-map-overlays{position:absolute;inset:0}
 .geo-drawing-layer{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .geo-area-label{position:absolute;z-index:1;transform:translate(-50%,-50%);max-width:40%;overflow:hidden;text-overflow:ellipsis;padding:.2rem .35rem;border:1px solid;border-radius:.25rem;font-size:clamp(.58rem,1vw,.78rem);font-weight:850;white-space:nowrap;pointer-events:none}
-.geo-map-point{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;min-width:1.8rem;min-height:1.8rem;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;background:#312e81;color:#fff;box-shadow:0 2px 8px #0005;font-size:.76rem;font-weight:900;cursor:pointer}
+.geo-map-point{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;min-width:1.8rem;min-height:1.8rem;transform:translate(-50%,-50%) scale(var(--geo-symbol-scale,1));border:2px solid #fff;border-radius:50%;background:#312e81;color:#fff;box-shadow:0 2px 8px #0005;font-size:.76rem;font-weight:900;cursor:pointer}
 .geo-map-point.symbol-square{border-radius:.18rem}
 .geo-map-point.symbol-triangle{border:0;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .geo-map-point.symbol-diamond{border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
@@ -2409,6 +2411,8 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
                   <div><label for="creator-geo-symbol">Figuré ponctuel</label><select id="creator-geo-symbol" style="width:100%;padding:.55rem;border:1px solid #cbd5e1;border-radius:.45rem;background:#fff;color:#1e293b"><option value="circle">Rond</option><option value="square">Carré</option><option value="triangle">Triangle</option><option value="diamond">Losange</option><option value="star">Étoile</option><option value="cross">Croix</option></select></div>
                   <div><label for="creator-geo-color">Couleur du figuré</label><input id="creator-geo-color" type="color" value="#312e81" style="width:100%;height:2.55rem;padding:.15rem;border:1px solid #cbd5e1;border-radius:.45rem;background:#fff"></div>
                 </div>
+                <label for="creator-geo-size">Taille du figuré (<output id="creator-geo-size-value">100 %</output>)</label>
+                <input id="creator-geo-size" type="range" min="60" max="180" step="10" value="100" style="width:100%" oninput="document.getElementById('creator-geo-size-value').textContent=this.value+' %'">
                 <p class="creator-panel-help">Choisis la forme et la couleur du repère.</p>
                 <label for="creator-geo-answers">Réponses alternatives (séparées par des virgules)</label>
                 <input id="creator-geo-answers" type="text" maxlength="300" placeholder="ex. capitale, ville principale">
@@ -5029,6 +5033,8 @@ function creatorClearDraftFields(){
   document.getElementById('creator-geo-label').value='';
   document.getElementById('creator-geo-answers').value='';
   document.getElementById('creator-geo-tolerance').value='7';
+  document.getElementById('creator-geo-size').value='100';
+  document.getElementById('creator-geo-size-value').textContent='100 %';
   document.getElementById('creator-geo-text').value='';
   document.getElementById('creator-geo-width').value='25';
   document.getElementById('creator-geo-height').value='15';
@@ -5232,6 +5238,8 @@ window.creatorSelectGeoItem=index=>{
   document.getElementById('creator-geo-label').value=String(item.label||'');
   document.getElementById('creator-geo-symbol').value=geoSymbolType(item.symbol);
   document.getElementById('creator-geo-color').value=geoSymbolColor(item.color);
+  document.getElementById('creator-geo-size').value=String(geoNumber(item.size,60,180,100));
+  document.getElementById('creator-geo-size-value').textContent=String(geoNumber(item.size,60,180,100))+' %';
   document.getElementById('creator-geo-answers').value=Array.isArray(item.answers)?item.answers.join(', '):'';
   document.getElementById('creator-geo-tolerance').value=String(item.tolerance||7);
   document.getElementById('creator-geo-text').value=String(item.text||'');
@@ -5260,6 +5268,7 @@ window.creatorApplySelectedGeoProperties=()=>{
     creatorPushGeoHistory();
     item.label=label;item.symbol=geoSymbolType(document.getElementById('creator-geo-symbol').value);
     item.color=geoSymbolColor(document.getElementById('creator-geo-color').value);
+    item.size=geoNumber(document.getElementById('creator-geo-size').value,60,180,100);
     item.answers=document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean);
     item.tolerance=geoNumber(document.getElementById('creator-geo-tolerance').value,1,25,7);
   }else if(item.type==='text'){
@@ -5340,7 +5349,7 @@ window.creatorGeoStageClick=event=>{
   if(creatorGeoMode==='figure'){
     const label=document.getElementById('creator-geo-label').value.trim();
     if(!label){creatorSetStatus('Renseigne le nom de la figure avant de cliquer sur la carte.',true);return;}
-    creatorGeoItems.push({id:'figure-'+Date.now().toString(36),type:'figure',label:label,symbol:geoSymbolType(document.getElementById('creator-geo-symbol').value),color:geoSymbolColor(document.getElementById('creator-geo-color').value),answers:document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean),tolerance:geoNumber(document.getElementById('creator-geo-tolerance').value,1,25,7),x:Number(x.toFixed(2)),y:Number(y.toFixed(2))});
+    creatorGeoItems.push({id:'figure-'+Date.now().toString(36),type:'figure',label:label,symbol:geoSymbolType(document.getElementById('creator-geo-symbol').value),color:geoSymbolColor(document.getElementById('creator-geo-color').value),size:geoNumber(document.getElementById('creator-geo-size').value,60,180,100),answers:document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean),tolerance:geoNumber(document.getElementById('creator-geo-tolerance').value,1,25,7),x:Number(x.toFixed(2)),y:Number(y.toFixed(2))});
   }else{
     const textValue=document.getElementById('creator-geo-text').value.trim();
     if(!textValue){creatorSetStatus('Renseigne le texte de la zone avant de cliquer sur la carte.',true);return;}
@@ -5383,14 +5392,16 @@ function creatorRenderGeoItems(){
       if(item.type==='figure'){
         el.className='creator-geo-figure symbol-'+geoSymbolType(item.symbol)+(index===creatorSelectedGeoIndex?' is-selected':'');
         el.style.left=Number(item.x||0)+'%';el.style.top=Number(item.y||0)+'%';
-        el.style.setProperty('--geo-symbol-color',geoSymbolColor(item.color));el.title=String(item.label||'Figure')+' · '+geoSymbolType(item.symbol)+' · '+geoSymbolColor(item.color);
+        el.style.setProperty('--geo-symbol-color',geoSymbolColor(item.color));el.style.setProperty('--geo-symbol-scale',String(geoNumber(item.size,60,180,100)/100));el.title=String(item.label||'Figure')+' · '+geoSymbolType(item.symbol)+' · '+geoSymbolColor(item.color)+' · taille '+geoNumber(item.size,60,180,100)+' %';
         el.appendChild(document.createTextNode(String(item.label||'Figure')));
       }else{
         el.className='creator-geo-zone'+(index===creatorSelectedGeoIndex?' is-selected':'');
         el.style.left=Number(item.x||0)+'%';el.style.top=Number(item.y||0)+'%';
         el.style.width=geoNumber(item.width,5,100,25)+'%';el.style.height=geoNumber(item.height,5,100,15)+'%';
         el.style.backgroundColor=geoColorWithAlpha(item.backgroundColor,item.backgroundOpacity,'#eef2ff');
-        el.style.color=geoSymbolColor(item.color||'#312e81');el.style.borderColor=geoSymbolColor(item.color||'#312e81');
+        el.style.setProperty('--geo-zone-text-color',geoSymbolColor(item.color||'#312e81'));
+        el.style.borderColor=geoSymbolColor(item.color||'#312e81');
+        el.tabIndex=0;el.setAttribute('aria-label',String(item.text||'Zone de texte'));el.title='Survole pour afficher : '+String(item.text||'Zone de texte');
         el.textContent=String(item.text||'Zone de texte');
       }
       overlay.appendChild(el);
@@ -5473,7 +5484,7 @@ function creatorBuildCurrent(){
       if(item.type==='figure'){
         const x=geoNumber(item.x,0,100,NaN),y=geoNumber(item.y,0,100,NaN),label=String(item.label||'').trim();
         if(!label||!Number.isFinite(x)||!Number.isFinite(y))throw new Error('Figure '+(index+1)+' invalide.');
-        return {id:id,type:'figure',label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),answers:Array.isArray(item.answers)?item.answers.map(String):[],tolerance:geoNumber(item.tolerance,1,25,7)};
+        return {id:id,type:'figure',label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),size:geoNumber(item.size,60,180,100),answers:Array.isArray(item.answers)?item.answers.map(String):[],tolerance:geoNumber(item.tolerance,1,25,7)};
       }
       if(item.type==='text'){
         const x=geoNumber(item.x,0,100,NaN),y=geoNumber(item.y,0,100,NaN),textValue=String(item.text||'').trim();
@@ -5596,7 +5607,7 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
     if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>100||y<0||y>100)throw new Error('Coordonnées invalides pour « '+id+' ».');
     if(type==='figure'){
       const label=String(item.label||'').trim();if(!label)throw new Error('La figure « '+id+' » n’a pas de nom.');
-      return {id:id,type:type,label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),tolerance:geoNumber(item.tolerance,1,25,7),answers:Array.isArray(item.answers)?item.answers.map(String):[]};
+      return {id:id,type:type,label:label,x:x,y:y,symbol:geoSymbolType(item.symbol),color:geoSymbolColor(item.color),size:geoNumber(item.size,60,180,100),tolerance:geoNumber(item.tolerance,1,25,7),answers:Array.isArray(item.answers)?item.answers.map(String):[]};
     }
     if(type==='text'){
       const textValue=String(item.text||'').trim();if(!textValue)throw new Error('La zone « '+id+' » n’a pas de texte.');
@@ -5773,7 +5784,8 @@ function geoRenderStage(){
     geoMarkerOrder.forEach((item,index)=>{
       const button=document.createElement('button');button.type='button';button.className='geo-map-point symbol-'+geoSymbolType(item.symbol);
       button.style.left=item.x+'%';button.style.top=item.y+'%';button.textContent=String(index+1);
-      button.setAttribute('aria-label','Repère '+(index+1));button.title='Repère '+(index+1)+' · figuré '+geoSymbolType(item.symbol);
+      button.style.setProperty('--geo-symbol-scale',String(geoNumber(item.size,60,180,100)/100));
+      button.setAttribute('aria-label','Repère '+(index+1));button.title='Repère '+(index+1)+' · figuré '+geoSymbolType(item.symbol)+' · taille '+geoNumber(item.size,60,180,100)+' %';
       if(geoCompletedIds.has(item.id))button.classList.add('is-correct');else button.style.backgroundColor=geoSymbolColor(item.color);
       button.onclick=()=>geoAnswerChoice(item.id);overlay.appendChild(button);
     });
@@ -5781,7 +5793,7 @@ function geoRenderStage(){
     geoMarkerOrder.forEach((item,index)=>{
       const button=document.createElement('button');button.type='button';button.className='geo-map-zone';
       button.style.left=item.x+'%';button.style.top=item.y+'%';button.style.width=item.width+'%';button.style.height=item.height+'%';
-      button.textContent=String(index+1);button.setAttribute('aria-label','Zone '+(index+1));button.title='Zone '+(index+1);
+      button.textContent=String(index+1);button.setAttribute('aria-label','Zone '+(index+1)+': '+String(item.text||''));button.title=String(item.text||('Zone '+(index+1)));
       if(geoCompletedIds.has(item.id))button.classList.add('is-correct');
       else{button.style.backgroundColor=geoColorWithAlpha(item.backgroundColor,item.backgroundOpacity,'#eef2ff');button.style.color=geoSymbolColor(item.color||'#312e81');button.style.borderColor=geoSymbolColor(item.color||'#312e81');}
       button.onclick=()=>geoAnswerChoice(item.id);overlay.appendChild(button);
