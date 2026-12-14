@@ -2417,7 +2417,7 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
       </section>
       <aside id="creator-library-section" class="creator-panel-section">
         <div class="creator-section-heading"><div><h3>Bibliothèque privée</h3><p>Recherche et ouvre tes créations.</p></div><button type="button" class="creator-panel-btn primary" onclick="creatorNewFileFromLibrary()">+ Créer un fichier</button></div>
-        <p class="creator-panel-help" style="margin-bottom:.8rem">Les fichiers enregistrés sont accessibles aux comptes autorisés. Télécharge un fichier pour l’ajouter ensuite au dépôt du jeu.</p>
+        <p class="creator-panel-help" style="margin-bottom:.8rem">Les créations enregistrées apparaissent dans les sélecteurs du jeu pour les comptes autorisés. Télécharge un fichier pour le publier dans le dépôt du jeu.</p>
         <div class="creator-library-tools">
           <label for="creator-library-search">Rechercher un fichier</label><input id="creator-library-search" type="search" placeholder="Nom de fichier ou titre" oninput="creatorFilterLibrary()" autocomplete="off">
           <label for="creator-library-sort">Trier la bibliothèque</label><select id="creator-library-sort" onchange="creatorFilterLibrary()"><option value="date">Modification récente</option><option value="name">Nom A → Z</option><option value="category">Catégorie</option></select>
@@ -2799,6 +2799,49 @@ function parseHistoryFile(text){
   }).filter(Boolean);
 }
 
+async function creatorGetPrivateGameEntries(extension){
+  try{
+    await ensureFirebaseAuth();
+    const access=await creatorCheckAccess();
+    if(!access.allowed)return [];
+    const snapshot=await db.ref('creatorLibrary').once('value'),raw=snapshot.val()||{};
+    return Object.keys(raw).map(id=>Object.assign({id:id},raw[id]||{}))
+      .filter(entry=>entry.extension===extension&&typeof entry.filename==='string'&&typeof entry.content==='string')
+      .sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
+  }catch(error){
+    console.info('Bibliothèque privée indisponible pour les sélecteurs du jeu.');
+    return [];
+  }
+}
+function creatorGameEntryName(entry){
+  return String(entry.filename||'Création').replace(/\.(histoire|espagnol)$/i,'');
+}
+function creatorCreatePrivateListCard(entry,pickerId){
+  const history=entry.extension==='.histoire';
+  const dataset=history?'history':'vocab';
+  const name=creatorGameEntryName(entry);
+  const card=document.createElement('div');card.className='list-card';
+  const icon=document.createElement('span');icon.className='list-card-icon';icon.textContent='';
+  const info=document.createElement('div');
+  const title=document.createElement('p');title.className='list-card-name';title.textContent=name;
+  const count=document.createElement('p');count.className='list-card-count';
+  let rows=[];
+  try{rows=history?parseHistoryFile(entry.content):parseEspagnolFile(entry.content);}catch(error){}
+  count.textContent=rows.length+(history?' événements · privé':' mots · privé');
+  info.append(title,count);card.append(icon,info);
+  card.dataset.privateCreatorEntry=entry.id;
+  card._vocaListSource={
+    key:'creator:'+entry.id,name:name+' (privé)',dataset:dataset,
+    load:async()=>{
+      const values=history?parseHistoryFile(entry.content):parseEspagnolFile(entry.content);
+      if(!values.length)throw new Error('Aucune entrée valide dans '+String(entry.filename||'cette création')+'.');
+      return values;
+    }
+  };
+  card.addEventListener('click',event=>selectPickerCard(card,pickerId,event));
+  return card;
+}
+
 function historyDateSortValue(value){
   const raw=String(value||'').trim();
   const period=raw.match(/^(\d{3,4})(?:\s*[-–—−/]\s*|\s+(?:à|a)\s+)(\d{3,4})$/i);
@@ -2822,57 +2865,92 @@ function historyDateSortValue(value){
 
 window.backToModeSelection=()=>{hideAll();document.getElementById('mode-selection-screen').classList.remove('hidden');};
 let historyTimelineChooserFiles=[];
+let historyTimelinePrivateEntries=new Map();
+function historyTimelineSourceName(source){
+  if(String(source).startsWith('private:')){
+    const entry=historyTimelinePrivateEntries.get(source);
+    return creatorGameEntryName(entry||{filename:'Création privée'});
+  }
+  return String(source).split('/').pop().replace(/\.histoire$/i,'');
+}
 window.showHistoryTimelineChooser=async()=>{
-  hideAll();historyTimelineChooserFiles=[];
+  hideAll();historyTimelineChooserFiles=[];historyTimelinePrivateEntries=new Map();
   document.getElementById('history-timeline-screen').classList.remove('hidden');
   const choices=document.getElementById('history-timeline-choices');
   const status=document.getElementById('history-timeline-status');
   const results=document.getElementById('history-timeline-results');
   choices.textContent='';results.textContent='';status.textContent='Chargement des listes…';
+  let publicNames=[];
   try{
-    const files=await fetchJsonFrom([HISTORY_LISTS_JSON,GH_RAW+'histoire_lists.json']);
-    const names=Array.isArray(files)?files.filter(n=>typeof n==='string'&&n.toLowerCase().endsWith('.histoire')):[];
-    const allButton=document.createElement('button');
-    allButton.className='list-card';allButton.innerHTML='<span class="list-card-icon"></span><div><p class="list-card-name">Toutes les listes</p><p class="list-card-count">Frise globale</p></div>';
-    allButton.onclick=()=>{
-      historyTimelineChooserFiles=[...names];
-      choices.querySelectorAll('.list-card').forEach(card=>card.classList.add('selected'));
-      renderHistoryTimeline([...historyTimelineChooserFiles],null);
+    const files=await fetchJsonFrom([HISTORY_LISTS_JSON,GH_RAW+'histoire/histoire_lists.json']);
+    if(Array.isArray(files))publicNames=files.filter(name=>typeof name==='string'&&name.toLowerCase().endsWith('.histoire'));
+  }catch(error){console.info('Manifestes d’histoire publics indisponibles pour la frise.');}
+  const privateEntries=await creatorGetPrivateGameEntries('.histoire');
+  privateEntries.forEach(entry=>historyTimelinePrivateEntries.set('private:'+entry.id,entry));
+  const sources=[...publicNames,...privateEntries.map(entry=>'private:'+entry.id)];
+  if(!sources.length){
+    status.textContent='Aucune frise disponible. Les créations privées apparaissent pour les comptes autorisés.';
+    return;
+  }
+  const allButton=document.createElement('button');allButton.className='list-card';
+  const allIcon=document.createElement('span');allIcon.className='list-card-icon';
+  const allInfo=document.createElement('div'),allTitle=document.createElement('p'),allCount=document.createElement('p');
+  allTitle.className='list-card-name';allTitle.textContent='Toutes les listes';
+  allCount.className='list-card-count';allCount.textContent='Frise globale';
+  allInfo.append(allTitle,allCount);allButton.append(allIcon,allInfo);
+  allButton.onclick=()=>{
+    historyTimelineChooserFiles=[...sources];
+    choices.querySelectorAll('.list-card').forEach(card=>card.classList.toggle('selected',card===allButton||sources.includes(card.dataset.timelineFile)));
+    renderHistoryTimeline([...historyTimelineChooserFiles],null);
+  };
+  choices.appendChild(allButton);
+  sources.forEach(source=>{
+    const privateEntry=source.startsWith('private:')?historyTimelinePrivateEntries.get(source):null;
+    const button=document.createElement('button');button.className='list-card';
+    const icon=document.createElement('span');icon.className='list-card-icon';
+    const info=document.createElement('div');
+    const title=document.createElement('p');title.className='list-card-name';title.textContent=historyTimelineSourceName(source);
+    const sub=document.createElement('p');sub.className='list-card-count';
+    if(privateEntry)sub.textContent='Frise privée · '+parseHistoryFile(privateEntry.content).length+' événements';
+    else sub.textContent='Frise de cette liste';
+    info.append(title,sub);button.append(icon,info);
+    button.onclick=event=>{
+      const additive=!!(event&&(event.ctrlKey||event.metaKey));
+      if(!additive)historyTimelineChooserFiles=[source];
+      else if(historyTimelineChooserFiles.includes(source)&&historyTimelineChooserFiles.length>1)historyTimelineChooserFiles=historyTimelineChooserFiles.filter(item=>item!==source);
+      else if(!historyTimelineChooserFiles.includes(source))historyTimelineChooserFiles.push(source);
+      if(!historyTimelineChooserFiles.length)historyTimelineChooserFiles=[source];
+      const isAll=historyTimelineChooserFiles.length===sources.length&&sources.every(item=>historyTimelineChooserFiles.includes(item));
+      choices.querySelectorAll('.list-card').forEach(card=>{
+        card.classList.toggle('selected',card===allButton?isAll:historyTimelineChooserFiles.includes(card.dataset.timelineFile));
+      });
+      const selectedLabel=isAll?null:historyTimelineChooserFiles.map(historyTimelineSourceName).join(' + ');
+      renderHistoryTimeline([...historyTimelineChooserFiles],selectedLabel);
     };
-    choices.appendChild(allButton);
-    names.forEach(filename=>{
-      const button=document.createElement('button');button.className='list-card';
-      const info=document.createElement('div');const title=document.createElement('p');title.className='list-card-name';title.textContent=filename.split('/').pop().replace(/\.histoire$/i,'');
-      const sub=document.createElement('p');sub.className='list-card-count';sub.textContent='Frise de cette liste';info.append(title,sub);
-      const icon=document.createElement('span');icon.className='list-card-icon';icon.textContent='';button.append(icon,info);
-      button.onclick=event=>{
-        const additive=!!(event&&(event.ctrlKey||event.metaKey));
-        if(!additive)historyTimelineChooserFiles=[filename];
-        else if(historyTimelineChooserFiles.includes(filename)&&historyTimelineChooserFiles.length>1)historyTimelineChooserFiles=historyTimelineChooserFiles.filter(item=>item!==filename);
-        else if(!historyTimelineChooserFiles.includes(filename))historyTimelineChooserFiles.push(filename);
-        if(!historyTimelineChooserFiles.length)historyTimelineChooserFiles=[filename];
-        choices.querySelectorAll('.list-card').forEach(card=>{
-          const label=card.dataset.timelineFile;
-          card.classList.toggle('selected',card===allButton?historyTimelineChooserFiles.length===names.length:historyTimelineChooserFiles.includes(label));
-        });
-        const selectedLabel=historyTimelineChooserFiles.length===names.length?null:historyTimelineChooserFiles.map(item=>item.split('/').pop().replace(/\.histoire$/i,'')).join(' + ');
-        renderHistoryTimeline([...historyTimelineChooserFiles],selectedLabel);
-      };
-      button.dataset.timelineFile=filename;choices.appendChild(button);
-    });
-    status.textContent='Choisis une frise pour afficher les événements dans l’ordre chronologique.';
-  }catch(e){status.textContent='Impossible de charger le manifeste des listes d’histoire.';}
+    button.dataset.timelineFile=source;choices.appendChild(button);
+  });
+  status.textContent='Choisis une frise. Ctrl-clic ou Cmd-clic permet d’en combiner plusieurs.';
 };
+
 
 async function renderHistoryTimeline(files,selectedFile){
   const status=document.getElementById('history-timeline-status');
   const results=document.getElementById('history-timeline-results');
   results.textContent='';status.textContent='Chargement des événements…';
   try{
-    const datasets=await Promise.all(files.map(async filename=>{
-      const response=await fetch(rawFile(filename));
+    const datasets=await Promise.all(files.map(async source=>{
+      if(String(source).startsWith('private:')){
+        const access=await creatorCheckAccess();
+        if(!access.allowed)throw new Error('Accès à la bibliothèque privée refusé.');
+        const entry=historyTimelinePrivateEntries.get(source);
+        if(!entry||entry.extension!=='.histoire'||typeof entry.content!=='string')throw new Error('Création privée introuvable.');
+        const entries=parseHistoryFile(entry.content);
+        if(!entries.length)throw new Error('Aucun événement valide dans '+entry.filename+'.');
+        return {name:historyTimelineSourceName(source),entries:entries};
+      }
+      const response=await fetch(rawFile(source));
       if(!response.ok)throw new Error('HTTP '+response.status);
-      return {name:filename.split('/').pop().replace(/\\.histoire$/i,''),entries:parseHistoryFile(await response.text())};
+      return {name:historyTimelineSourceName(source),entries:parseHistoryFile(await response.text())};
     }));
     const events=datasets.flatMap(ds=>ds.entries.map(entry=>({...entry,list:ds.name})));
     events.sort((a,b)=>historyDateSortValue(a.es)-historyDateSortValue(b.es)||a.list.localeCompare(b.list,'fr'));
@@ -2887,7 +2965,7 @@ async function renderHistoryTimeline(files,selectedFile){
     if(!events.length){status.textContent='Aucun événement trouvé.';return;}
     const heading=document.createElement('h3');
     heading.className='history-timeline-heading';
-    heading.textContent=selectedFile?'Frise : '+selectedFile.split('/').pop().replace(/\\.histoire$/i,''):'Frise globale — toutes les listes';
+    heading.textContent=selectedFile?'Frise : '+selectedFile:'Frise globale — toutes les listes';
     results.appendChild(heading);
     const scroller=document.createElement('div');
     scroller.className='history-timeline-scroller';
@@ -2949,34 +3027,46 @@ async function loadHistoryListsInto(containerId,pickerId,builtinId){
   const builtin=builtinId?document.getElementById(builtinId):null;
   if(builtin)builtin.classList.add('hidden');
   cont.innerHTML='<div class="rooms-loading"><div class="spinner"></div> Chargement des chronologies...</div>';
+  let names=[];
   try{
-    const files=await fetchJsonFrom([HISTORY_LISTS_JSON,GH_RAW+'histoire_lists.json']);
-    if(!Array.isArray(files))throw new Error('Manifeste invalide');
-    const names=files.filter(name=>typeof name==='string'&&name.toLowerCase().endsWith('.histoire'));
-    cont.innerHTML='';
-    if(!names.length){cont.innerHTML='<p style="grid-column:1/-1;color:#94a3b8;font-size:.75rem">Aucune chronologie disponible.</p>';return;}
-    names.forEach((filename,index)=>{
-      const card=document.createElement('div');card.className='list-card';
-      const icon=document.createElement('span');icon.className='list-card-icon';icon.textContent='';
-      const info=document.createElement('div');
-      const title=document.createElement('p');title.className='list-card-name';title.textContent=filename.split('/').pop().replace(/\.histoire$/i,'');
-      const count=document.createElement('p');count.className='list-card-count';count.textContent='...';
-      info.append(title,count);card.append(icon,info);cont.appendChild(card);
-      fetch(rawFile(filename)).then(r=>r.ok?r.text():Promise.reject())
-        .then(t=>count.textContent=parseHistoryFile(t).length+' événements').catch(()=>count.textContent='Indisponible');
-      card._vocaListSource={
-        key:'history:'+filename,name:filename.split('/').pop().replace(/\.histoire$/i,''),
-        dataset:'history',load:async()=>{
-          const response=await fetch(rawFile(filename));if(!response.ok)throw new Error('HTTP '+response.status);
-          const entries=parseHistoryFile(await response.text());if(!entries.length)throw new Error('Aucun événement valide');return entries;
-        }
-      };
-      card.addEventListener('click',event=>selectPickerCard(card,pickerId,event));
-      if(index===0)card.click();
-    });
-    paintPickerSelection(pickerId);
-  }catch(e){cont.innerHTML='<p style="grid-column:1/-1;color:#fda4af;font-size:.72rem">Impossible de charger histoire_lists.json depuis GitHub.</p>';}
+    const files=await fetchJsonFrom([HISTORY_LISTS_JSON,GH_RAW+'histoire/histoire_lists.json']);
+    if(Array.isArray(files))names=files.filter(name=>typeof name==='string'&&name.toLowerCase().endsWith('.histoire'));
+  }catch(error){console.info('Manifestes d’histoire publics indisponibles.');}
+  cont.textContent='';
+  let firstCard=null;
+  names.forEach(filename=>{
+    const card=document.createElement('div');card.className='list-card';
+    const icon=document.createElement('span');icon.className='list-card-icon';icon.textContent='';
+    const info=document.createElement('div');
+    const title=document.createElement('p');title.className='list-card-name';title.textContent=filename.split('/').pop().replace(/\.histoire$/i,'');
+    const count=document.createElement('p');count.className='list-card-count';count.textContent='...';
+    info.append(title,count);card.append(icon,info);cont.appendChild(card);
+    fetch(rawFile(filename)).then(r=>r.ok?r.text():Promise.reject())
+      .then(t=>count.textContent=parseHistoryFile(t).length+' événements')
+      .catch(()=>count.textContent='Indisponible');
+    card._vocaListSource={
+      key:'history:'+filename,name:filename.split('/').pop().replace(/\.histoire$/i,''),
+      dataset:'history',load:async()=>{
+        const response=await fetch(rawFile(filename));if(!response.ok)throw new Error('HTTP '+response.status);
+        const entries=parseHistoryFile(await response.text());if(!entries.length)throw new Error('Aucun événement valide');return entries;
+      }
+    };
+    card.addEventListener('click',event=>selectPickerCard(card,pickerId,event));
+    if(!firstCard)firstCard=card;
+  });
+  const privateEntries=await creatorGetPrivateGameEntries('.histoire');
+  privateEntries.forEach(entry=>{
+    const card=creatorCreatePrivateListCard(entry,pickerId);
+    cont.appendChild(card);if(!firstCard)firstCard=card;
+  });
+  if(!firstCard){
+    cont.innerHTML='<p style="grid-column:1/-1;color:#94a3b8;font-size:.75rem">Aucune chronologie disponible. Les créations privées apparaissent pour les comptes autorisés.</p>';
+    return;
+  }
+  firstCard.click();
+  paintPickerSelection(pickerId);
 }
+
 window.importHistoryFile=async(inputId,statusId,pickerId,wrapperId,event)=>{
   const input=document.getElementById(inputId),status=document.getElementById(statusId),wrapper=document.getElementById(wrapperId);
   const file=input.files&&input.files[0];
@@ -3030,32 +3120,40 @@ async function loadListsInto(containerId,pickerId,builtinId){
   }
   ensurePickerDataset(pickerId,'vocab');
   const cont=document.getElementById(containerId);
-  cont.innerHTML='';
+  cont.textContent='';
   const importId=containerId==='lobby-github-lists'?'lobby-history-import':
     containerId==='learn-github-lists'?'learn-history-import':null;
   if(importId)document.getElementById(importId).classList.add('hidden');
+  let files=[];
   try{
-    let files; try{files=await fetchJsonFrom([LISTS_JSON,GH_RAW+'lists.json']);}catch(e){return;}
-    if(!Array.isArray(files)) return;
-    files.filter(f=>f.endsWith('.espagnol')).forEach((fname,i)=>{
-      const name=fname.split('/').pop().replace('.espagnol','');
-      const url=rawFile(fname);
-      const cid='lc-'+i+'-'+name.replace(/\W/g,'');
-      const card=document.createElement('div');
-      card.className='list-card';
-      card.innerHTML=`<span class="list-card-icon"></span><div><p class="list-card-name">${name}</p><p class="list-card-count" id="${cid}">...</p></div>`;
-      card._vocaListSource={key:'vocab:'+fname,name,dataset:'vocab',load:async()=>{
-        const response=await fetch(url);if(!response.ok)throw new Error('HTTP '+response.status);
-        const words=parseEspagnolFile(await response.text());if(!words.length)throw new Error('Aucun mot parsé');return words;
-      }};
-      card.onclick=event=>pickGithubList(card,url,name,pickerId,builtinId,event);
-      cont.appendChild(card);
-      fetch(url).then(r=>r.text()).then(t=>{const el=document.getElementById(cid);if(el)el.textContent=parseEspagnolFile(t).length+' mots';}).catch(()=>{});
-    });
-    paintPickerSelection(pickerId);
-    const selected=pickerSelections.get(pickerId);
-    if(selected&&selected.length&&await loadPickerSources(pickerId,selected)===false)return;
-  }catch(e){}
+    const result=await fetchJsonFrom([LISTS_JSON,GH_RAW+'lists.json']);
+    if(Array.isArray(result))files=result;
+  }catch(error){console.info('Listes espagnoles publiques indisponibles.');}
+  files.filter(f=>typeof f==='string'&&f.endsWith('.espagnol')).forEach((fname,i)=>{
+    const name=fname.split('/').pop().replace(/\.espagnol$/i,'');
+    const url=rawFile(fname);
+    const cid='lc-'+i+'-'+name.replace(/\W/g,'');
+    const card=document.createElement('div');card.className='list-card';
+    const icon=document.createElement('span');icon.className='list-card-icon';icon.textContent='';
+    const info=document.createElement('div');
+    const title=document.createElement('p');title.className='list-card-name';title.textContent=name;
+    const count=document.createElement('p');count.className='list-card-count';count.id=cid;count.textContent='...';
+    info.append(title,count);card.append(icon,info);
+    card._vocaListSource={key:'vocab:'+fname,name:name,dataset:'vocab',load:async()=>{
+      const response=await fetch(url);if(!response.ok)throw new Error('HTTP '+response.status);
+      const words=parseEspagnolFile(await response.text());if(!words.length)throw new Error('Aucun mot parsé');return words;
+    }};
+    card.addEventListener('click',event=>pickGithubList(card,url,name,pickerId,builtinId,event));
+    cont.appendChild(card);
+    fetch(url).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+      const el=document.getElementById(cid);if(el)el.textContent=parseEspagnolFile(t).length+' mots';
+    }).catch(()=>{});
+  });
+  const privateEntries=await creatorGetPrivateGameEntries('.espagnol');
+  privateEntries.forEach(entry=>cont.appendChild(creatorCreatePrivateListCard(entry,pickerId)));
+  paintPickerSelection(pickerId);
+  const selected=pickerSelections.get(pickerId);
+  if(selected&&selected.length)await loadPickerSources(pickerId,selected);
 }
 
 window.fetchGithubLists=async function(){
@@ -3074,29 +3172,47 @@ window.fetchGithubLists=async function(){
   loader.classList.remove('hidden');errDiv.classList.add('hidden');cont.innerHTML='';
   btn.textContent='↻ Chargement...';btn.style.opacity='.5';btn.style.pointerEvents='none';
   try{
-    const files=await fetchJsonFrom([LISTS_JSON,GH_RAW+'lists.json']);
-    if(!Array.isArray(files)||!files.length){cont.innerHTML='<p style="font-size:.75rem;color:#94a3b8;grid-column:1/-1;padding:.5rem 0">lists.json vide.</p>';return;}
-    files.filter(f=>f.endsWith('.espagnol')).forEach((fname,i)=>{
-      const name=fname.split('/').pop().replace('.espagnol','');
+    let files=[],publicError='';
+    try{
+      const result=await fetchJsonFrom([LISTS_JSON,GH_RAW+'lists.json']);
+      if(Array.isArray(result))files=result;else publicError='Manifestes GitHub invalides.';
+    }catch(error){publicError=error.message||'Listes publiques indisponibles.';}
+    files.filter(f=>typeof f==='string'&&f.endsWith('.espagnol')).forEach((fname,i)=>{
+      const name=fname.split('/').pop().replace(/\.espagnol$/i,'');
       const url=rawFile(fname);
       const cid='cnt-'+i+'-'+name.replace(/\W/g,'');
-      const card=document.createElement('div');
-      card.className='list-card';
-      card.innerHTML=`<span class="list-card-icon"></span><div><p class="list-card-name">${name}</p><p class="list-card-count" id="${cid}">...</p></div>`;
-      card._vocaListSource={key:'vocab:'+fname,name,dataset:'vocab',load:async()=>{
+      const card=document.createElement('div');card.className='list-card';
+      const icon=document.createElement('span');icon.className='list-card-icon';icon.textContent='';
+      const info=document.createElement('div');
+      const title=document.createElement('p');title.className='list-card-name';title.textContent=name;
+      const count=document.createElement('p');count.className='list-card-count';count.id=cid;count.textContent='...';
+      info.append(title,count);card.append(icon,info);
+      card._vocaListSource={key:'vocab:'+fname,name:name,dataset:'vocab',load:async()=>{
         const response=await fetch(url);if(!response.ok)throw new Error('HTTP '+response.status);
         const words=parseEspagnolFile(await response.text());if(!words.length)throw new Error('Aucun mot parsé');return words;
       }};
       card.onclick=event=>pickGithubList(card,url,name,'list-picker','builtin-card',event);
       cont.appendChild(card);
-      fetch(url).then(r=>r.text()).then(t=>{const el=document.getElementById(cid);if(el)el.textContent=parseEspagnolFile(t).length+' mots';}).catch(()=>{});
+      fetch(url).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+        const el=document.getElementById(cid);if(el)el.textContent=parseEspagnolFile(t).length+' mots';
+      }).catch(()=>{});
     });
+    const privateEntries=await creatorGetPrivateGameEntries('.espagnol');
+    privateEntries.forEach(entry=>cont.appendChild(creatorCreatePrivateListCard(entry,'list-picker')));
+    if(!cont.children.length)cont.innerHTML='<p style="font-size:.75rem;color:#94a3b8;grid-column:1/-1;padding:.5rem 0">Aucune liste disponible.</p>';
+    if(publicError&&privateEntries.length){
+      errDiv.textContent='Les listes publiques sont indisponibles ; tes créations privées restent accessibles.';
+      errDiv.classList.remove('hidden');
+    }else if(publicError&&!privateEntries.length){
+      errDiv.textContent=' '+publicError;errDiv.classList.remove('hidden');
+    }
     paintPickerSelection('list-picker');
     const selected=pickerSelections.get('list-picker');
-    if(selected&&selected.length&&await loadPickerSources('list-picker',selected)===false)return;
-  }catch(e){errDiv.textContent=' '+e.message;errDiv.classList.remove('hidden');}
+    if(selected&&selected.length)await loadPickerSources('list-picker',selected);
+  }catch(error){errDiv.textContent=' '+(error.message||String(error));errDiv.classList.remove('hidden');}
   finally{loader.classList.add('hidden');btn.textContent='↻ Actualiser les listes GitHub';btn.style.opacity='';btn.style.pointerEvents='';}
 };
+
 
 const pickerSelections=new Map();
 const pickerLoadVersions=new Map();
