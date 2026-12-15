@@ -5675,6 +5675,11 @@ function geoRenderAnnotations(container,items,selectedIndex=null,prefix='map',in
       polygon.setAttribute('stroke',geoSymbolColor(item.color||'#0f766e'));polygon.setAttribute('stroke-width',prefix==='creator'&&index===selectedIndex?'0.8':'0.4');polygon.setAttribute('stroke-linejoin','round');
       if(prefix==='creator'&&index===selectedIndex)polygon.setAttribute('stroke-dasharray','1 0.6');
       svg.appendChild(polygon);
+    }else if(item.type==='shape'){
+      const ellipse=document.createElementNS(ns,'ellipse');ellipse.setAttribute('cx',String(item.x));ellipse.setAttribute('cy',String(item.y));ellipse.setAttribute('rx',String(item.rx));ellipse.setAttribute('ry',String(item.ry));
+      const color=geoSymbolColor(item.color||'#0f766e');ellipse.setAttribute('fill',color);ellipse.setAttribute('fill-opacity',String(geoNumber(item.opacity,5,100,35)/100));ellipse.setAttribute('stroke',color);ellipse.setAttribute('stroke-width',prefix==='creator'&&index===selectedIndex?'0.8':'0.35');
+      if(prefix==='creator'&&index===selectedIndex)ellipse.setAttribute('stroke-dasharray','1 0.6');
+      svg.appendChild(ellipse);
     }
   });
   if(includeDraft&&prefix==='creator'){
@@ -5687,16 +5692,26 @@ function geoRenderAnnotations(container,items,selectedIndex=null,prefix='map',in
       if(points.length<3)shape.setAttribute('fill','none');svg.appendChild(shape);
       points.forEach(point=>{const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',String(point.x));dot.setAttribute('cy',String(point.y));dot.setAttribute('r','.7');dot.setAttribute('fill',color);svg.appendChild(dot);});
     }
+    if(creatorGeoShapeStart){
+      const ellipse=document.createElementNS(ns,'ellipse');ellipse.classList.add('creator-geo-preview-shape');ellipse.setAttribute('cx',String(creatorGeoShapeStart.x));ellipse.setAttribute('cy',String(creatorGeoShapeStart.y));ellipse.setAttribute('rx','.3');ellipse.setAttribute('ry','.3');
+      const color=geoSymbolColor(document.getElementById('creator-geo-shape-color')?.value||'#0f766e');ellipse.setAttribute('fill',color);ellipse.setAttribute('fill-opacity','.2');ellipse.setAttribute('stroke',color);ellipse.setAttribute('stroke-width','.5');ellipse.setAttribute('stroke-dasharray','1 0.7');svg.appendChild(ellipse);
+    }
   }
   container.appendChild(svg);
   if(prefix==='game'){
     (Array.isArray(items)?items:[]).forEach(item=>{
-      if(item.visible===false||item.type!=='figure'||geoSymbolType(item.symbol)!=='text')return;
-      const point=document.createElement('span');point.className='geo-map-place-point';
-      point.style.left=Number(item.x||0)+'%';point.style.top=Number(item.y||0)+'%';
-      const placeLabel=document.createElement('span');placeLabel.className='geo-place-label';placeLabel.textContent=String(item.label||'Figuré ponctuel');point.appendChild(placeLabel);
-      point.setAttribute('role','img');point.setAttribute('aria-label',placeLabel.textContent);
-      container.appendChild(point);
+      if(item.visible===false||item.type!=='figure')return;
+      if(geoSymbolType(item.symbol)==='text'){
+        const point=document.createElement('span');point.className='geo-map-place-point';
+        point.style.left=Number(item.x||0)+'%';point.style.top=Number(item.y||0)+'%';
+        const placeLabel=document.createElement('span');placeLabel.className='geo-place-label';placeLabel.textContent=String(item.label||'Figuré ponctuel');point.appendChild(placeLabel);
+        point.setAttribute('role','img');point.setAttribute('aria-label',placeLabel.textContent);container.appendChild(point);
+      }else if(item.decorative===true){
+        const point=document.createElement('span');point.className='geo-map-decor-figure symbol-'+geoSymbolType(item.symbol);
+        point.style.left=Number(item.x||0)+'%';point.style.top=Number(item.y||0)+'%';
+        point.style.setProperty('--geo-symbol-color',geoSymbolColor(item.color));point.style.setProperty('--geo-symbol-scale',String(geoNumber(item.size,1,180,100)/100));
+        point.setAttribute('role','img');point.setAttribute('aria-label','Décor : '+String(item.label||'Figuré'));container.appendChild(point);
+      }
     });
   }
   geoHideOverlappingPlaceLabels(container);
