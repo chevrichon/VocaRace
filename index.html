@@ -1812,8 +1812,8 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .geo-map-point.symbol-cross{border:0;border-radius:0;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
 .geo-map-point.is-correct{background:#047857}
 
-.geo-map-placed-label{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:.25rem;transform:translate(-50%,-50%);max-width:45%;overflow:hidden;text-overflow:ellipsis;padding:.25rem .4rem;border:1px solid #fff;border-radius:.35rem;background:#047857;color:#fff;font-size:clamp(.65rem,1.1vw,.8rem);font-weight:900;white-space:nowrap;pointer-events:none}
-.geo-map-placed-symbol{display:inline-block;flex:0 0 .62rem;width:.62rem;height:.62rem;border:1px solid #fff;border-radius:50%}
+.geo-map-placed-label{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:.25rem;transform:translate(-50%,-50%);max-width:45%;overflow:visible;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font-size:inherit;font-weight:inherit;white-space:nowrap;pointer-events:none}
+.geo-map-placed-symbol{position:absolute;z-index:2;display:block;left:0;top:0;transform:translate(-50%,-50%);width:.62rem;height:.62rem;border:1px solid #fff;border-radius:50%;pointer-events:none}
 .geo-map-placed-symbol.symbol-square{border-radius:.08rem}
 .geo-map-placed-symbol.symbol-triangle{border:0;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .geo-map-placed-symbol.symbol-diamond{border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
@@ -5727,6 +5727,7 @@ window.showGeoExercises=(map,source={kind:'public'})=>{
   });
 };
 let geoAutoAdvanceToken=0;
+let geoStageLabelResizeHandlerBound=false;
 function geoRenderStage(){
   const stage=document.getElementById('geo-game-stage');stage.textContent='';stage.onclick=null;
   const image=document.createElement('img');image.src=geoCurrentMap.image.src;image.alt='Carte interactive : '+geoCurrentMap.title;image.draggable=false;stage.appendChild(image);
@@ -5744,13 +5745,24 @@ function geoRenderStage(){
   }else if(geoCurrentExercise==='complete'){
     geoCompletedIds.forEach(id=>{
       const item=geoQuestionOrder.find(entry=>entry.id===id);if(!item)return;
-      const label=document.createElement('span');label.className='geo-map-placed-label';label.style.left=item.x+'%';label.style.top=item.y+'%';label.title=item.label;
-      const symbol=document.createElement('span');symbol.className='geo-map-placed-symbol symbol-'+geoSymbolType(item.symbol);symbol.style.backgroundColor=geoSymbolColor(item.color);
-      label.append(symbol,document.createTextNode(item.label));overlay.appendChild(label);
+      const symbol=document.createElement('span');symbol.className='geo-map-placed-symbol symbol-'+geoSymbolType(item.symbol);
+      symbol.style.left=item.x+'%';symbol.style.top=item.y+'%';symbol.style.backgroundColor=geoSymbolColor(item.color);
+      symbol.setAttribute('role','img');symbol.setAttribute('aria-label','Figuré placé : '+item.label);
+      overlay.appendChild(symbol);
     });
     stage.onclick=event=>geoPlaceAtPointer(event);
   }
   geoHideOverlappingPlaceLabels(overlay);
+  const refreshPlaceLabels=()=>{if(stage.contains(overlay))geoHideOverlappingPlaceLabels(overlay);};
+  requestAnimationFrame(refreshPlaceLabels);
+  image.addEventListener('load',()=>requestAnimationFrame(refreshPlaceLabels),{once:true});
+  if(!geoStageLabelResizeHandlerBound){
+    window.addEventListener('resize',()=>{
+      const currentOverlay=document.querySelector('#geo-game-stage .geo-map-overlays');
+      if(currentOverlay)requestAnimationFrame(()=>geoHideOverlappingPlaceLabels(currentOverlay));
+    },{passive:true});
+    geoStageLabelResizeHandlerBound=true;
+  }
 }
 function geoUpdateProgress(){
   const total=geoQuestionOrder.length||1;
@@ -5835,7 +5847,9 @@ function geoCorrectAnswer(target){
 }
 function geoPlaceAtPointer(event){
   if(geoPendingContinue)return;
-  const stage=document.getElementById('geo-game-stage'),rect=stage.getBoundingClientRect();
+  const stage=document.getElementById('geo-game-stage');
+  const overlay=stage.querySelector('.geo-map-overlays');
+  const rect=(overlay||stage).getBoundingClientRect();
   if(!rect.width||!rect.height)return;
   const target=geoCurrentTarget();if(!target)return;
   const x=(event.clientX-rect.left)/rect.width*100,y=(event.clientY-rect.top)/rect.height*100;
