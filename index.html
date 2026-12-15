@@ -1721,8 +1721,8 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .creator-geo-overlays{position:absolute;inset:0;pointer-events:none}
 .creator-geo-control-group[hidden],#creator-geo-symbol-controls[hidden]{display:none!important}
 .geo-drawing-layer{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.geo-area-label{position:absolute;z-index:1;transform:translate(-50%,-50%);max-width:40%;overflow:hidden;text-overflow:ellipsis;padding:.2rem .35rem;border:1px solid;border-radius:.25rem;font-size:clamp(.58rem,1vw,.78rem);font-weight:850;white-space:nowrap;pointer-events:none}
-.creator-geo-figure{z-index:3;position:absolute;display:inline-flex;align-items:center;gap:.3rem;transform:translate(-50%,-50%);padding:.22rem .38rem;border:2px solid #fff;border-radius:999px;background:#312e81;color:#fff;box-shadow:0 1px 5px #0009;font-size:clamp(.58rem,1vw,.8rem);font-weight:900;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+.geo-area-label{position:absolute;z-index:1;transform:translate(-50%,-50%);max-width:40%;overflow:visible;text-overflow:clip;padding:0;border:0!important;border-radius:0;background:transparent!important;font-size:clamp(.58rem,1vw,.78rem);font-weight:850;white-space:nowrap;pointer-events:none}
+.creator-geo-figure{z-index:3;position:absolute;display:inline-flex;align-items:center;gap:0;transform:translate(-50%,-50%);padding:0;border:0;border-radius:0;background:transparent!important;color:transparent!important;box-shadow:none;font-size:0;line-height:0;white-space:nowrap;max-width:none;overflow:visible;text-overflow:clip}
 .creator-geo-figure::before{content:"";display:block;flex:0 0 calc(.62rem * var(--geo-symbol-scale,1));width:calc(.62rem * var(--geo-symbol-scale,1));height:calc(.62rem * var(--geo-symbol-scale,1));border:1px solid #fff;border-radius:50%;background:var(--geo-symbol-color,#312e81);box-shadow:0 0 0 1px #0f172a55}
 .creator-geo-figure.symbol-square::before{border-radius:.08rem}
 .creator-geo-figure.symbol-triangle::before{border:0;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -1803,7 +1803,7 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .geo-map-stage>img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
 .geo-map-overlays{position:absolute;inset:0}
 .geo-drawing-layer{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.geo-area-label{position:absolute;z-index:1;transform:translate(-50%,-50%);max-width:40%;overflow:hidden;text-overflow:ellipsis;padding:.2rem .35rem;border:1px solid;border-radius:.25rem;font-size:clamp(.58rem,1vw,.78rem);font-weight:850;white-space:nowrap;pointer-events:none}
+.geo-area-label{position:absolute;z-index:1;transform:translate(-50%,-50%);max-width:40%;overflow:visible;text-overflow:clip;padding:0;border:0!important;border-radius:0;background:transparent!important;font-size:clamp(.58rem,1vw,.78rem);font-weight:850;white-space:nowrap;pointer-events:none}
 .geo-map-point{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;min-width:1.8rem;min-height:1.8rem;transform:translate(-50%,-50%) scale(var(--geo-symbol-scale,1));border:2px solid #fff;border-radius:50%;background:#312e81;color:#fff;box-shadow:0 2px 8px #0005;font-size:.76rem;font-weight:900;cursor:pointer}
 .geo-map-point.symbol-square{border-radius:.18rem}
 .geo-map-point.symbol-triangle{border:0;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -4843,7 +4843,7 @@ window.creatorUpdateGeoSymbolControls=()=>{
 };
 window.creatorSetGeoMode=(mode,preserveSelection=false)=>{
   creatorGeoMode=['figure','arrow','area'].includes(mode)?mode:'figure';
-  if(!preserveSelection){creatorSelectedGeoIndex=null;creatorGeoArrowStart=null;creatorGeoAreaPoints=[];}
+  if(!preserveSelection){creatorSelectedGeoIndex=null;creatorGeoMoveSelected=false;creatorGeoArrowStart=null;creatorGeoAreaPoints=[];}
   ['figure','arrow','area'].forEach(value=>{
     const button=document.getElementById('creator-geo-mode-'+value);
     if(button)button.classList.toggle('primary',creatorGeoMode===value);
@@ -4939,7 +4939,7 @@ window.creatorRevokeEditor=async uid=>{
 // ════════════════════════════════════════════════════
 let creatorDirty=false, creatorLibraryFilter='all', creatorCurrentType='histoire';
 let creatorGeoImageWidth=0, creatorGeoImageHeight=0;
-let creatorGeoUndoStack=[], creatorGeoRedoStack=[], creatorSelectedGeoIndex=null;
+let creatorGeoUndoStack=[], creatorGeoRedoStack=[], creatorSelectedGeoIndex=null, creatorGeoMoveSelected=false;
 
 function creatorSetDirty(value){
   creatorDirty=!!value;
@@ -5136,7 +5136,7 @@ function creatorPushGeoHistory(){
 function creatorRestoreGeoSnapshot(snapshot){
   const value=snapshot||{};
   creatorGeoItems=Array.isArray(value.items)?value.items:[];
-  creatorSelectedGeoIndex=Number.isInteger(value.selected)?value.selected:null;
+  creatorSelectedGeoIndex=Number.isInteger(value.selected)?value.selected:null;creatorGeoMoveSelected=false;
   creatorGeoImageData=String(value.imageData||'');creatorGeoImageName=String(value.imageName||'');creatorGeoImageWidth=Number(value.imageWidth)||0;creatorGeoImageHeight=Number(value.imageHeight)||0;
   creatorGeoArrowStart=value.arrowStart&&Number.isFinite(Number(value.arrowStart.x))&&Number.isFinite(Number(value.arrowStart.y))?value.arrowStart:null;
   creatorGeoAreaPoints=Array.isArray(value.areaPoints)?value.areaPoints:[];
@@ -5157,9 +5157,9 @@ window.creatorRedoGeo=()=>{
   creatorGeoUndoStack.push(creatorGeoSnapshot());
   creatorRestoreGeoSnapshot(creatorGeoRedoStack.pop());
 };
-window.creatorSelectGeoItem=index=>{
+window.creatorSelectGeoItem=(index,moveSelected=true)=>{
   if(!Number.isInteger(index)||index<0||index>=creatorGeoItems.length)return;
-  creatorSelectedGeoIndex=index;
+  creatorSelectedGeoIndex=index;creatorGeoMoveSelected=moveSelected!==false;
   const item=creatorGeoItems[index];
   document.getElementById('creator-geo-label').value=String(item.label||'');
   document.getElementById('creator-geo-symbol').value=geoSymbolType(item.symbol);
@@ -5177,7 +5177,7 @@ window.creatorSelectGeoItem=index=>{
   const mode=item.type==='figure'?'figure':item.type==='arrow'?'arrow':'area';
   window.creatorSetGeoMode(mode,true);
   const status=document.getElementById('creator-geo-selection-status');
-  if(status)status.textContent='Sélection : '+({figure:geoSymbolType(item.symbol)==='text'?'figuré ponctuel (nom de lieu au survol)':'figuré ponctuel',arrow:'flèche',area:'zone dessinée'}[mode])+'. Clique sur la carte pour déplacer l’élément.';
+  if(status)status.textContent='Sélection : '+({figure:geoSymbolType(item.symbol)==='text'?'figuré ponctuel (nom de lieu au survol)':'figuré ponctuel',arrow:'flèche',area:'zone dessinée'}[mode])+(creatorGeoMoveSelected?'. Clique sur la carte pour déplacer l’élément.':' sélectionné. Clique sur « Modifier / déplacer » dans la liste pour activer son déplacement.');
   creatorRenderGeoItems();
 };
 window.creatorApplySelectedGeoProperties=()=>{
@@ -5218,7 +5218,7 @@ window.creatorGeoStageClick=event=>{
   if(!rect.width||!rect.height)return;
   const x=Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100));
   const y=Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100));
-  if(creatorSelectedGeoIndex!==null&&creatorGeoItems[creatorSelectedGeoIndex]){
+  if(creatorGeoMoveSelected&&creatorSelectedGeoIndex!==null&&creatorGeoItems[creatorSelectedGeoIndex]){
     creatorPushGeoHistory();
     const item=creatorGeoItems[creatorSelectedGeoIndex];
     if(item.type==='arrow'){
@@ -5249,7 +5249,7 @@ window.creatorGeoStageClick=event=>{
     creatorPushGeoHistory();
     creatorGeoItems.push({id:'arrow-'+Date.now().toString(36),type:'arrow',x:start.x,y:start.y,x2:Number(x.toFixed(2)),y2:Number(y.toFixed(2)),color:geoSymbolColor(document.getElementById('creator-geo-arrow-color').value||'#be123c'),width:geoNumber(document.getElementById('creator-geo-arrow-width').value,1,8,3)});
     creatorGeoArrowStart=null;creatorSelectedGeoIndex=creatorGeoItems.length-1;
-    window.creatorSelectGeoItem(creatorSelectedGeoIndex);creatorMarkDirty();creatorSetStatus('Flèche ajoutée.',false);return;
+    window.creatorSelectGeoItem(creatorSelectedGeoIndex,false);creatorMarkDirty();creatorSetStatus('Flèche ajoutée.',false);return;
   }
   if(creatorGeoMode==='area'){
     creatorPushGeoHistory();creatorGeoAreaPoints.push({x:Number(x.toFixed(2)),y:Number(y.toFixed(2))});
@@ -5261,7 +5261,7 @@ window.creatorGeoStageClick=event=>{
   const symbol=geoSymbolType(document.getElementById('creator-geo-symbol').value);
   creatorGeoItems.push({id:'figure-'+Date.now().toString(36),type:'figure',label:label,symbol:symbol,color:symbol==='text'?'#000000':geoSymbolColor(document.getElementById('creator-geo-color').value),size:geoNumber(document.getElementById('creator-geo-size').value,1,180,100),answers:document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean),tolerance:geoNumber(document.getElementById('creator-geo-tolerance').value,1,25,7),x:Number(x.toFixed(2)),y:Number(y.toFixed(2)),visible:true});
   creatorSelectedGeoIndex=creatorGeoItems.length-1;
-  window.creatorSelectGeoItem(creatorSelectedGeoIndex);creatorMarkDirty();creatorRenderGeoItems();
+  window.creatorSelectGeoItem(creatorSelectedGeoIndex,false);creatorMarkDirty();creatorRenderGeoItems();
 };
 window.creatorGeoStageMove=event=>{
   if(!creatorGeoArrowStart&&!creatorGeoAreaPoints.length)return;
@@ -5284,7 +5284,7 @@ window.creatorFinishGeoArea=()=>{
   const points=creatorGeoAreaPoints.map(p=>({x:Number(p.x),y:Number(p.y)})),center=geoPointsCenter(points);
   creatorGeoItems.push({id:'area-'+Date.now().toString(36),type:'area',label:label,points:points,x:center.x,y:center.y,color:geoSymbolColor(document.getElementById('creator-geo-area-color').value||'#0f766e'),opacity:geoNumber(document.getElementById('creator-geo-area-opacity').value,8,80,28)});
   creatorGeoAreaPoints=[];creatorGeoArrowStart=null;creatorSelectedGeoIndex=creatorGeoItems.length-1;
-  window.creatorSelectGeoItem(creatorSelectedGeoIndex);creatorMarkDirty();creatorSetStatus('Zone dessinée ajoutée.',false);
+  window.creatorSelectGeoItem(creatorSelectedGeoIndex,false);creatorMarkDirty();creatorSetStatus('Zone dessinée ajoutée.',false);
 };
 window.creatorToggleGeoItemVisibility=index=>{
   const item=creatorGeoItems[index];if(!item)return;
@@ -5323,7 +5323,7 @@ function creatorRenderGeoItems(){
       else if(item.type==='arrow')label.textContent='Flèche · '+geoSymbolColor(item.color)+' · '+item.x+','+item.y+' → '+item.x2+','+item.y2;
       else label.textContent='Zone dessinée « '+String(item.label||'')+' » · '+(Array.isArray(item.points)?item.points.length:0)+' sommets · '+geoSymbolColor(item.color);
       const actions=document.createElement('div');actions.className='creator-geo-item-actions';
-      const edit=document.createElement('button');edit.type='button';edit.textContent=index===creatorSelectedGeoIndex?'Sélectionné':'Modifier / déplacer';edit.onclick=()=>window.creatorSelectGeoItem(index);
+      const edit=document.createElement('button');edit.type='button';edit.textContent=index===creatorSelectedGeoIndex?(creatorGeoMoveSelected?'Déplacement actif':'Sélectionné'):'Modifier / déplacer';edit.onclick=()=>window.creatorSelectGeoItem(index,true);
       const visibility=document.createElement('button');visibility.type='button';visibility.textContent=item.visible===false?'Afficher':'Masquer';visibility.setAttribute('aria-pressed',String(item.visible!==false));visibility.title=item.visible===false?'Réafficher cet élément sur la carte':'Masquer cet élément sur la carte';visibility.onclick=()=>window.creatorToggleGeoItemVisibility(index);
       const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Retirer';
       remove.onclick=()=>{creatorPushGeoHistory();creatorGeoItems.splice(index,1);creatorSelectedGeoIndex=null;creatorRenderGeoItems();creatorMarkDirty();};
@@ -5623,7 +5623,7 @@ function geoRenderAnnotations(container,items,selectedIndex=null,prefix='map',in
   (Array.isArray(items)?items:[]).forEach((item,index)=>{
     if(item.visible===false||item.type!=='area')return;
     const center=geoPointsCenter(item.points),label=document.createElement('span');label.className='geo-area-label';label.style.left=center.x+'%';label.style.top=center.y+'%';
-    label.style.borderColor=geoSymbolColor(item.color||'#0f766e');label.style.backgroundColor='rgba(255,255,255,.82)';label.style.color='#1e293b';label.textContent=String(item.label||'Zone');label.title=String(item.label||'Zone');
+    label.style.borderColor='transparent';label.style.backgroundColor='transparent';label.style.color='#1e293b';label.textContent=String(item.label||'Zone');label.title=String(item.label||'Zone');
     if(prefix==='creator'&&index===selectedIndex)label.style.outline='2px solid #f59e0b';container.appendChild(label);
   });
 }
