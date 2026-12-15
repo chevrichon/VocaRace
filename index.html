@@ -5255,7 +5255,7 @@ function geoBlankMapDataUrl(width=1200,height=800){
   return 'data:image/svg+xml;base64,'+btoa(svg);
 }
 window.creatorCreateBlankGeoMap=()=>{
-  creatorPushGeoHistory();creatorGeoImageData=geoBlankMapDataUrl();creatorGeoImageName='schema-vierge.svg';creatorGeoImageWidth=1200;creatorGeoImageHeight=800;
+  creatorPushGeoHistory();creatorGeoImageData=geoBlankMapDataUrl();creatorGeoImageName='schema-vierge.svg';creatorGeoImageWidth=1200;creatorGeoImageHeight=800;creatorGeoArrowStart=null;creatorGeoAreaPoints=[];creatorGeoShapeStart=null;creatorSelectedGeoIndex=null;creatorGeoMoveSelected=false;
   const input=document.getElementById('creator-geo-image');if(input)input.value='';
   const image=document.getElementById('creator-geo-preview-image');image.src=creatorGeoImageData;
   document.getElementById('creator-geo-stage').hidden=false;
@@ -5806,7 +5806,8 @@ window.showGeoExercises=(map,source={kind:'public'})=>{
   hideAll();document.getElementById('geo-exercise-screen').classList.remove('hidden');
   document.getElementById('geo-exercise-title').textContent=map.title;
   document.getElementById('geo-exercise-description').textContent=map.description||map.instructions||'Choisis un exercice adapté à cette carte.';
-  document.getElementById('geo-exercise-status').textContent=source.kind==='private'?'Carte privée : seuls les comptes autorisés peuvent la consulter.':'Carte publique du dépôt VocaRace.';
+  const playableCount=geoFigures(map).length;
+  document.getElementById('geo-exercise-status').textContent=playableCount?(source.kind==='private'?'Carte privée : seuls les comptes autorisés peuvent la consulter.':'Carte publique du dépôt VocaRace.'):'Schéma sans figuré à placer : il peut être consulté, mais aucun exercice n’est disponible.';
   const preview=document.getElementById('geo-exercise-preview');preview.textContent='';
   const image=document.createElement('img');image.src=map.image.src;image.alt='Aperçu de '+map.title;
   image.style.cssText='display:block;width:100%;max-height:34vh;object-fit:contain;border:1px solid var(--vr-border);border-radius:.65rem;background:#edf4f8';
