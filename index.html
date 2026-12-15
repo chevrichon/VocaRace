@@ -1738,6 +1738,8 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 
 
 .geo-map-place-point.is-selected{outline:2px solid #f59e0b;outline-offset:-1px}
+.geo-map-decor-figure{position:absolute;z-index:1;display:block;width:calc(.62rem * var(--geo-symbol-scale,1));height:calc(.62rem * var(--geo-symbol-scale,1));transform:translate(-50%,-50%);border:1px solid #fff;border-radius:50%;background:var(--geo-symbol-color,#312e81);box-shadow:0 0 0 1px #0f172a55;pointer-events:none}
+.geo-map-decor-figure.symbol-square{border-radius:.08rem}.geo-map-decor-figure.symbol-triangle{border:0;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}.geo-map-decor-figure.symbol-diamond{border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.geo-map-decor-figure.symbol-star{border:0;border-radius:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 93%,50% 72%,21% 93%,32% 57%,2% 35%,39% 35%)}.geo-map-decor-figure.symbol-cross{border:0;border-radius:0;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
 .creator-geo-item-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;max-width:100%}
 .creator-geo-item-actions button{padding:.35rem .45rem;border:1px solid #cbd5e1;border-radius:.4rem;background:#f8fafc;color:#172033;font-size:.68rem;font-weight:800;cursor:pointer}
 .creator-geo-item-actions button[aria-pressed="false"]{background:#e2e8f0;color:#64748b}
@@ -2409,9 +2411,10 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
           <label for="creator-geo-title">Titre de la carte</label><input id="creator-geo-title" type="text" maxlength="140" placeholder="ex. Les grandes villes de France">
           <label for="creator-geo-description">Description</label><input id="creator-geo-description" type="text" maxlength="400" placeholder="Ce que la carte permet de réviser">
           <label for="creator-geo-instructions">Consigne de l’exercice</label><textarea id="creator-geo-instructions" style="min-height:4.5rem" maxlength="800" placeholder="Localise les villes et les régions."></textarea>
-          <label for="creator-geo-image">Image de fond de la carte</label>
+          <label for="creator-geo-image">Image de fond (facultative)</label>
           <input id="creator-geo-image" type="file" accept="image/*" onchange="creatorHandleGeoImage(event)">
-          <p class="creator-panel-help">Images matricielles : import jusqu’à 12 Mo, puis redimensionnement et compression automatiques. Les SVG sont conservés tels quels (limite 6 Mo).</p>
+          <button type="button" class="creator-panel-btn" style="width:100%;margin-top:.45rem" onclick="creatorCreateBlankGeoMap()">Créer un schéma vierge sans fond</button>
+          <p class="creator-panel-help">Tu peux importer une carte ou créer un schéma vierge. Les éléments de décor restent fixes et ne sont pas demandés dans les exercices.</p>
           <div class="creator-geo-layout">
             <div class="creator-geo-properties">
               <h4 class="creator-geo-panel-title">Éléments de la carte</h4>
@@ -2419,6 +2422,8 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
                 <button type="button" id="creator-geo-mode-figure" class="creator-panel-btn primary" onclick="creatorSetGeoMode('figure')">+ Placer une figure</button>
                 <button type="button" id="creator-geo-mode-arrow" class="creator-panel-btn" onclick="creatorSetGeoMode('arrow')">+ Flèche</button>
                 <button type="button" id="creator-geo-mode-area" class="creator-panel-btn" onclick="creatorSetGeoMode('area')">+ Zone dessinée</button>
+                <button type="button" id="creator-geo-mode-ellipse" class="creator-panel-btn" onclick="creatorSetGeoMode('ellipse')">+ Ellipse</button>
+                <button type="button" id="creator-geo-mode-circle" class="creator-panel-btn" onclick="creatorSetGeoMode('circle')">+ Cercle</button>
               </div>
               <p id="creator-geo-selection-status" class="creator-panel-help" role="status" aria-live="polite">Mode ajout : renseigne un élément puis clique sur la carte.</p>
                             <div id="creator-geo-figure-controls" class="creator-geo-control-group">
@@ -2431,6 +2436,7 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
                 <label for="creator-geo-size">Taille du figuré (<output id="creator-geo-size-value">100 %</output>)</label>
                 <input id="creator-geo-size" type="range" min="1" max="180" step="1" value="100" style="width:100%" oninput="document.getElementById('creator-geo-size-value').textContent=this.value+' %'">
                 <p id="creator-geo-symbol-help" class="creator-panel-help">Le nom est visible à côté du point noir par défaut. Il est masqué si son texte chevauche un autre figuré ponctuel. Ce repère n’est pas une question.</p>
+                <label style="display:flex;align-items:flex-start;gap:.5rem;margin:.75rem 0"><input id="creator-geo-decorative" type="checkbox" style="width:auto;margin-top:.18rem"><span>Élément de décor (ne sera pas à placer dans les exercices)</span></label>
                 <label for="creator-geo-answers">Réponses alternatives (séparées par des virgules)</label>
                 <input id="creator-geo-answers" type="text" maxlength="300" placeholder="ex. capitale, ville principale">
                 <label for="creator-geo-tolerance">Tolérance de placement (%)</label>
@@ -2442,6 +2448,13 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
                 <label for="creator-geo-arrow-width">Épaisseur de la flèche</label>
                 <input id="creator-geo-arrow-width" type="number" min="1" max="8" value="3">
                 <p class="creator-panel-help">Clique sur la carte pour le départ, puis sur la pointe de la flèche.</p>
+              </div>
+              <div id="creator-geo-shape-controls" class="creator-geo-control-group" hidden>
+                <label for="creator-geo-shape-color">Couleur de la forme</label>
+                <input id="creator-geo-shape-color" type="color" value="#0f766e" style="width:100%;height:2.4rem">
+                <label for="creator-geo-shape-opacity">Opacité (%)</label>
+                <input id="creator-geo-shape-opacity" type="range" min="5" max="100" step="5" value="35">
+                <p class="creator-panel-help">Clique au centre puis sur un bord pour définir la forme. Un cercle conserve une forme ronde même si la carte est rectangulaire.</p>
               </div>
               <div id="creator-geo-area-controls" class="creator-geo-control-group" hidden>
                 <label for="creator-geo-area-label">Nom de la zone dessinée</label>
@@ -4607,7 +4620,7 @@ window.addEventListener('keydown',e=>{
 const CREATOR_OWNER_EMAIL='udfba5682@accounts.vocarace.invalid';
 let creatorPanelType='histoire', creatorCurrentEntryId=null, creatorLibraryEntries=[];
 let creatorGeoImageData='', creatorGeoImageName='', creatorGeoItems=[], creatorGeoMode='figure';
-let creatorGeoArrowStart=null, creatorGeoAreaPoints=[];
+let creatorGeoArrowStart=null, creatorGeoAreaPoints=[], creatorGeoShapeStart=null;
 function creatorIsOwner(user){return !!(user&&!user.isAnonymous&&user.email===CREATOR_OWNER_EMAIL);}
 async function creatorCheckAccess(){
   const user=auth&&auth.currentUser;
@@ -4843,6 +4856,8 @@ window.creatorHandleGeoImage=event=>{
 };
 window.creatorUpdateGeoSymbolControls=()=>{
   const textPoint=document.getElementById('creator-geo-symbol')?.value==='text';
+  const decorative=document.getElementById('creator-geo-decorative');
+  if(decorative){decorative.disabled=textPoint;if(textPoint)decorative.checked=true;}
   ['creator-geo-color','creator-geo-size','creator-geo-answers','creator-geo-tolerance'].forEach(id=>{
     const control=document.getElementById(id);if(control)control.disabled=!!textPoint;
   });
@@ -4973,6 +4988,7 @@ function creatorClearDraftFields(){
   document.getElementById('creator-geo-instructions').value='';
   document.getElementById('creator-geo-label').value='';
   document.getElementById('creator-geo-answers').value='';
+  document.getElementById('creator-geo-decorative').checked=false;
   document.getElementById('creator-geo-tolerance').value='7';
   document.getElementById('creator-geo-size').value='100';
   document.getElementById('creator-geo-size-value').textContent='100 %';
@@ -4984,6 +5000,8 @@ function creatorClearDraftFields(){
   document.getElementById('creator-geo-area-label').value='';
   document.getElementById('creator-geo-area-color').value='#0f766e';
   document.getElementById('creator-geo-area-opacity').value='28';
+  document.getElementById('creator-geo-shape-color').value='#0f766e';
+  document.getElementById('creator-geo-shape-opacity').value='35';
   creatorResetGeo();
   window.creatorSetGeoMode('figure',true);
   creatorCurrentEntryId=null;
@@ -5460,7 +5478,7 @@ window.closeCreatorPanel=()=>{
   root.hidden=true;root.style.display='none';document.body.style.overflow='';
 };
 function creatorBindEditorEvents(){
-  ['creator-filename','creator-histoire-content','creator-espagnol-content','creator-geo-title','creator-geo-description','creator-geo-instructions','creator-geo-label','creator-geo-answers','creator-geo-tolerance'].forEach(id=>{
+  ['creator-filename','creator-histoire-content','creator-espagnol-content','creator-geo-title','creator-geo-description','creator-geo-instructions','creator-geo-label','creator-geo-answers','creator-geo-tolerance','creator-geo-decorative','creator-geo-shape-color','creator-geo-shape-opacity'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     el.addEventListener('input',creatorMarkDirty);
   });
