@@ -5190,7 +5190,7 @@ window.creatorApplySelectedGeoProperties=()=>{
     item.label=label;item.symbol=geoSymbolType(document.getElementById('creator-geo-symbol').value);
     item.color=item.symbol==='text'?'#000000':geoSymbolColor(document.getElementById('creator-geo-color').value);
     item.size=geoNumber(document.getElementById('creator-geo-size').value,1,180,100);
-    item.answers=document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean);
+    item.answers=item.symbol==='text'?[]:document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean);
     item.tolerance=geoNumber(document.getElementById('creator-geo-tolerance').value,1,25,7);
   }else if(item.type==='arrow'){
     creatorPushGeoHistory();
@@ -5259,7 +5259,7 @@ window.creatorGeoStageClick=event=>{
   const label=document.getElementById('creator-geo-label').value.trim();
   if(!label){creatorSetStatus('Renseigne le nom du figuré avant de cliquer sur la carte.',true);return;}
   const symbol=geoSymbolType(document.getElementById('creator-geo-symbol').value);
-  creatorGeoItems.push({id:'figure-'+Date.now().toString(36),type:'figure',label:label,symbol:symbol,color:symbol==='text'?'#000000':geoSymbolColor(document.getElementById('creator-geo-color').value),size:geoNumber(document.getElementById('creator-geo-size').value,1,180,100),answers:document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean),tolerance:geoNumber(document.getElementById('creator-geo-tolerance').value,1,25,7),x:Number(x.toFixed(2)),y:Number(y.toFixed(2)),visible:true});
+  creatorGeoItems.push({id:'figure-'+Date.now().toString(36),type:'figure',label:label,symbol:symbol,color:symbol==='text'?'#000000':geoSymbolColor(document.getElementById('creator-geo-color').value),size:geoNumber(document.getElementById('creator-geo-size').value,1,180,100),answers:symbol==='text'?[]:document.getElementById('creator-geo-answers').value.split(',').map(value=>value.trim()).filter(Boolean),tolerance:geoNumber(document.getElementById('creator-geo-tolerance').value,1,25,7),x:Number(x.toFixed(2)),y:Number(y.toFixed(2)),visible:true});
   creatorSelectedGeoIndex=creatorGeoItems.length-1;
   window.creatorSelectGeoItem(creatorSelectedGeoIndex,false);creatorMarkDirty();creatorRenderGeoItems();
 };
