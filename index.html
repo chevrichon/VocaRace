@@ -5212,7 +5212,7 @@ window.creatorSelectGeoItem=(index,moveSelected=true)=>{
   const mode=item.type==='figure'?'figure':item.type==='arrow'?'arrow':item.type==='shape'?(item.shape==='circle'?'circle':'ellipse'):'area';
   window.creatorSetGeoMode(mode,true);
   const status=document.getElementById('creator-geo-selection-status');
-  if(status)status.textContent='Sélection : '+({figure:geoSymbolType(item.symbol)==='text'?'nom de lieu (point noir + libellé)':'figuré ponctuel',arrow:'flèche',area:'zone dessinée'}[mode])+(creatorGeoMoveSelected?'. Clique sur la carte pour déplacer l’élément.':' sélectionné. Clique sur « Modifier / déplacer » dans la liste pour activer son déplacement.');
+  if(status)status.textContent='Sélection : '+({figure:geoSymbolType(item.symbol)==='text'?'nom de lieu (point noir + libellé)':'figuré ponctuel',arrow:'flèche',area:'zone dessinée',ellipse:'ellipse',circle:'cercle'}[mode])+(creatorGeoMoveSelected?'. Clique sur la carte pour déplacer l’élément.':' sélectionné. Clique sur « Modifier / déplacer » dans la liste pour activer son déplacement.');
   creatorRenderGeoItems();
 };
 window.creatorApplySelectedGeoProperties=()=>{
@@ -5422,7 +5422,7 @@ window.creatorHandleGeoImage=event=>{
     if(file.type==='image/svg+xml'){
       if(reader.result.length>6000000){creatorSetStatus('SVG trop lourd. Simplifie cette image avant de l’importer.',true);return;}
       creatorPushGeoHistory();creatorGeoImageData=reader.result;creatorGeoImageName=file.name;creatorGeoImageWidth=0;creatorGeoImageHeight=0;
-      const svgDimensions=new Image();svgDimensions.onload=()=>{creatorGeoImageWidth=svgDimensions.naturalWidth||0;creatorGeoImageHeight=svgDimensions.naturalHeight||0;creatorRenderEditorPreview();};svgDimensions.src=reader.result;creatorGeoItems=[];
+      const svgDimensions=new Image();svgDimensions.onload=()=>{creatorGeoImageWidth=svgDimensions.naturalWidth||0;creatorGeoImageHeight=svgDimensions.naturalHeight||0;creatorRenderEditorPreview();};svgDimensions.src=reader.result;creatorGeoItems=[];creatorGeoShapeStart=null;creatorGeoArrowStart=null;creatorGeoAreaPoints=[];
       document.getElementById('creator-geo-preview-image').src=creatorGeoImageData;document.getElementById('creator-geo-stage').hidden=false;
       creatorSelectedGeoIndex=null;creatorMarkDirty();creatorRenderGeoItems();creatorSetStatus('Image SVG chargée.',false);return;
     }
@@ -5433,7 +5433,7 @@ window.creatorHandleGeoImage=event=>{
         const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
         const context=canvas.getContext('2d');context.fillStyle='#ffffff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);
         const data=canvas.toDataURL('image/jpeg',.88);
-        creatorPushGeoHistory();creatorGeoImageData=data;creatorGeoImageName=file.name.replace(/\.[^.]+$/,'')+'.jpg';creatorGeoImageWidth=canvas.width;creatorGeoImageHeight=canvas.height;creatorGeoItems=[];creatorSelectedGeoIndex=null;
+        creatorPushGeoHistory();creatorGeoImageData=data;creatorGeoImageName=file.name.replace(/\.[^.]+$/,'')+'.jpg';creatorGeoImageWidth=canvas.width;creatorGeoImageHeight=canvas.height;creatorGeoItems=[];creatorSelectedGeoIndex=null;creatorGeoShapeStart=null;creatorGeoArrowStart=null;creatorGeoAreaPoints=[];
         document.getElementById('creator-geo-preview-image').src=data;document.getElementById('creator-geo-stage').hidden=false;
         creatorMarkDirty();creatorRenderGeoItems();creatorSetStatus('Image optimisée : '+canvas.width+' × '+canvas.height+' px.',false);
       }catch(error){creatorSetStatus('Compression de l’image impossible : '+(error.message||String(error)),true);}
@@ -5530,6 +5530,7 @@ function creatorBindEditorEvents(){
   ['creator-filename','creator-histoire-content','creator-espagnol-content','creator-geo-title','creator-geo-description','creator-geo-instructions','creator-geo-label','creator-geo-answers','creator-geo-tolerance','creator-geo-decorative','creator-geo-shape-color','creator-geo-shape-opacity'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     el.addEventListener('input',creatorMarkDirty);
+    if(el.type==='checkbox')el.addEventListener('change',creatorMarkDirty);
   });
   const root=document.getElementById('creator-panel-root');
   if(root&&!root.dataset.dirtyGuardBound){
@@ -5612,7 +5613,7 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
       const legacyRectangle=Number.isFinite(Number(item.width))&&Number.isFinite(Number(item.height));
       const pointX=legacyRectangle?Math.min(100,x+geoNumber(item.width,5,100,25)/2):x;
       const pointY=legacyRectangle?Math.min(100,y+geoNumber(item.height,5,100,15)/2):y;
-      return {id:id,type:'figure',label:String(item.label||textValue),x:pointX,y:pointY,symbol:'text',color:'#000000',size:100,tolerance:7,answers:[],visible:item.visible!==false};
+      return {id:id,type:'figure',label:String(item.label||textValue),x:pointX,y:pointY,symbol:'text',color:'#000000',size:100,decorative:true,tolerance:7,answers:[],visible:item.visible!==false};
     }
     const x2=Number(item.x2),y2=Number(item.y2);
     if(!Number.isFinite(x2)||!Number.isFinite(y2)||x2<0||x2>100||y2<0||y2>100)throw new Error('La pointe de la flèche « '+id+' » est hors de la carte.');
@@ -5638,7 +5639,7 @@ function geoHideOverlappingPlaceLabels(container){
   if(!container)return;
   const containerRect=container.getBoundingClientRect();
   const labels=[...container.querySelectorAll('.geo-place-label')];
-  const markers=[...container.querySelectorAll('.creator-geo-figure,.geo-map-place-point,.geo-map-point,.geo-map-placed-symbol')];
+  const markers=[...container.querySelectorAll('.creator-geo-figure,.geo-map-place-point,.geo-map-decor-figure,.geo-map-point,.geo-map-placed-symbol')];
   labels.forEach(label=>{
     const owner=label.parentElement;
     label.classList.remove('is-colliding','is-left');
@@ -5739,7 +5740,7 @@ function geoCreateMapCard(map,source){
   const title=document.createElement('span');title.className='geo-card-title';title.textContent=map.title;
   const desc=document.createElement('span');desc.className='geo-card-desc';desc.textContent=map.description||'Carte pédagogique';
   const meta=document.createElement('span');meta.className='geo-card-meta';
-  meta.textContent=(geoFigures(map).length+geoTextPoints(map).length)+' figuré(s) ponctuel(s) · '+geoTextPoints(map).length+' nom(s) de lieu'+(source.kind==='private'?' · Bibliothèque privée':'');
+  meta.textContent=map.items.filter(item=>item.visible!==false&&(item.type==='figure'||item.type==='shape')).length+' objet(s) sur la carte · '+geoFigures(map).length+' à placer · '+(source.kind==='private'?'Bibliothèque privée':'Carte publique');
   text.append(title,desc,meta);button.append(image,text);button.onclick=()=>showGeoExercises(map,source);
   return button;
 }
@@ -6105,7 +6106,7 @@ window.creatorDeselectGeoItem=()=>{
     }
     if(changed&&!confirm('Les propriétés saisies ne sont pas appliquées. Les abandonner ?'))return;
   }
-  creatorSelectedGeoIndex=null;creatorGeoArrowStart=null;creatorGeoAreaPoints=[];creatorGeoShapeStart=null;
+  creatorSelectedGeoIndex=null;creatorGeoMoveSelected=false;creatorGeoArrowStart=null;creatorGeoAreaPoints=[];creatorGeoShapeStart=null;
   document.getElementById('creator-geo-label').value='';
   document.getElementById('creator-geo-decorative').checked=false;
   document.getElementById('creator-geo-shape-color').value='#0f766e';document.getElementById('creator-geo-shape-opacity').value='35';document.getElementById('creator-geo-answers').value='';document.getElementById('creator-geo-tolerance').value='7';
