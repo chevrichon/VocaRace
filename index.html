@@ -1729,14 +1729,14 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .creator-geo-figure.symbol-diamond::before{border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .creator-geo-figure.symbol-star::before{border:0;border-radius:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 93%,50% 72%,21% 93%,32% 57%,2% 35%,39% 35%)}
 .creator-geo-figure.symbol-cross::before{border:0;border-radius:0;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
-.creator-geo-figure.symbol-text{width:24px;height:24px;padding:0;border:0!important;border-radius:50%;background:transparent!important;color:transparent!important;box-shadow:none;font-size:0;overflow:visible;pointer-events:auto}
-.creator-geo-figure.symbol-text::before{display:block;flex:0 0 5px;width:5px;height:5px;border:0;border-radius:50%;background:#000;box-shadow:none}
-.creator-geo-figure.symbol-text::after{content:attr(data-label);position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);z-index:6;max-width:min(32vw,18rem);padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:.3rem;background:#fff;color:#111827;box-shadow:0 2px 8px #0002;font:700 .75rem/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none}
-.creator-geo-figure.symbol-text:hover::after,.creator-geo-figure.symbol-text:focus-visible::after{opacity:1;visibility:visible}
-.geo-map-place-point{position:absolute;z-index:4;display:block;width:24px;height:24px;transform:translate(-50%,-50%);overflow:visible;border:0!important;border-radius:50%;background:transparent!important;color:transparent!important;font-size:0;cursor:help;pointer-events:auto}
-.geo-map-place-point::before{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;background:#000;pointer-events:none}
-.geo-map-place-point::after{content:attr(data-label);position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);z-index:6;max-width:min(32vw,18rem);padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:.3rem;background:#fff;color:#111827;box-shadow:0 2px 8px #0002;font:700 .75rem/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;opacity:0;visibility:hidden;pointer-events:none}
-.geo-map-place-point:hover::after,.geo-map-place-point:focus-visible::after,.geo-map-place-point:active::after{opacity:1;visibility:visible;pointer-events:auto}
+.creator-geo-figure.symbol-text{width:5px;height:5px;padding:0;border:0!important;border-radius:50%;background:#000!important;color:transparent!important;box-shadow:none;font-size:0;overflow:visible;pointer-events:auto}
+.creator-geo-figure.symbol-text::before{display:none}
+.geo-place-label{position:absolute;left:calc(100% + 5px);top:50%;transform:translateY(-50%);z-index:6;max-width:min(32vw,18rem);padding:.12rem .2rem;color:#111827;font:700 .75rem/1.25 system-ui,sans-serif;white-space:nowrap;overflow-wrap:anywhere;pointer-events:none}.geo-place-label.is-colliding{display:none}
+
+.geo-map-place-point{position:absolute;z-index:4;display:block;width:5px;height:5px;transform:translate(-50%,-50%);overflow:visible;border:0!important;border-radius:50%;background:#000!important;color:transparent!important;font-size:0;cursor:help;pointer-events:auto}
+.geo-map-place-point::before{display:none}
+
+
 .geo-map-place-point.is-selected{outline:2px solid #f59e0b;outline-offset:-1px}
 .creator-geo-item-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3rem;max-width:100%}
 .creator-geo-item-actions button{padding:.35rem .45rem;border:1px solid #cbd5e1;border-radius:.4rem;background:#f8fafc;color:#172033;font-size:.68rem;font-weight:800;cursor:pointer}
@@ -5306,12 +5306,12 @@ function creatorRenderGeoItems(){
       if(item.type==='figure'&&geoSymbolType(item.symbol)==='text'){
         el.className='creator-geo-figure symbol-text'+(index===creatorSelectedGeoIndex?' is-selected':'');
         el.style.left=Number(item.x||0)+'%';el.style.top=Number(item.y||0)+'%';
-        el.dataset.label=String(item.label||'');el.tabIndex=0;el.setAttribute('aria-label',el.dataset.label);
+        const placeLabel=document.createElement('span');placeLabel.className='geo-place-label';placeLabel.textContent=String(item.label||'');el.appendChild(placeLabel);el.tabIndex=0;el.setAttribute('aria-label',String(item.label||''));
       }else if(item.type==='figure'){
         el.className='creator-geo-figure symbol-'+geoSymbolType(item.symbol)+(index===creatorSelectedGeoIndex?' is-selected':'');
         el.style.left=Number(item.x||0)+'%';el.style.top=Number(item.y||0)+'%';
         el.style.setProperty('--geo-symbol-color',geoSymbolColor(item.color));el.style.setProperty('--geo-symbol-scale',String(geoNumber(item.size,1,180,100)/100));el.title=String(item.label||'Figure')+' · '+geoSymbolType(item.symbol)+' · '+geoSymbolColor(item.color)+' · taille '+geoNumber(item.size,1,180,100)+' %';
-        el.appendChild(document.createTextNode(String(item.label||'Figure')));
+        
       }
       overlay.appendChild(el);
     }
@@ -5330,6 +5330,7 @@ function creatorRenderGeoItems(){
       actions.append(edit,visibility,remove);row.append(label,actions);list.appendChild(row);
     }
   });
+  geoHideOverlappingPlaceLabels(overlay);
   if(list&&!creatorGeoItems.length){const empty=document.createElement('li');empty.className='creator-geo-empty';empty.textContent='Aucun élément placé.';list.appendChild(empty);}
   const allVisibility=document.getElementById('creator-geo-visibility-all');
   if(allVisibility){const anyVisible=creatorGeoItems.some(item=>item.visible!==false);allVisibility.disabled=!creatorGeoItems.length;allVisibility.textContent=anyVisible?'Tout masquer':'Tout afficher';}
@@ -5550,6 +5551,22 @@ function geoPointsCenter(points){
   if(!valid.length)return {x:0,y:0};
   return {x:valid.reduce((sum,p)=>sum+Number(p.x),0)/valid.length,y:valid.reduce((sum,p)=>sum+Number(p.y),0)/valid.length};
 }
+function geoHideOverlappingPlaceLabels(container){
+  if(!container)return;
+  const placePoints=[...container.querySelectorAll('.creator-geo-figure.symbol-text,.geo-map-place-point')];
+  placePoints.forEach(point=>{
+    const label=point.querySelector('.geo-place-label');
+    if(!label)return;
+    label.classList.remove('is-colliding');
+    const labelRect=label.getBoundingClientRect();
+    const overlaps=placePoints.some(other=>{
+      if(other===point)return false;
+      const r=other.getBoundingClientRect();
+      return labelRect.left<r.right&&labelRect.right>r.left&&labelRect.top<r.bottom&&labelRect.bottom>r.top;
+    });
+    if(overlaps)label.classList.add('is-colliding');
+  });
+}
 function geoRenderAnnotations(container,items,selectedIndex=null,prefix='map',includeDraft=false){
   if(!container)return;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
@@ -5597,11 +5614,12 @@ function geoRenderAnnotations(container,items,selectedIndex=null,prefix='map',in
       if(item.visible===false||item.type!=='figure'||geoSymbolType(item.symbol)!=='text')return;
       const point=document.createElement('span');point.className='geo-map-place-point';
       point.style.left=Number(item.x||0)+'%';point.style.top=Number(item.y||0)+'%';
-      point.dataset.label=String(item.label||'Figuré ponctuel');
-      point.tabIndex=0;point.setAttribute('aria-label',point.dataset.label);
+      const placeLabel=document.createElement('span');placeLabel.className='geo-place-label';placeLabel.textContent=String(item.label||'Figuré ponctuel');point.appendChild(placeLabel);
+      point.tabIndex=0;point.setAttribute('aria-label',placeLabel.textContent);
       container.appendChild(point);
     });
   }
+  geoHideOverlappingPlaceLabels(container);
   (Array.isArray(items)?items:[]).forEach((item,index)=>{
     if(item.visible===false||item.type!=='area')return;
     const center=geoPointsCenter(item.points),label=document.createElement('span');label.className='geo-area-label';label.style.left=center.x+'%';label.style.top=center.y+'%';
