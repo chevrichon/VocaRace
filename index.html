@@ -5742,6 +5742,7 @@ function geoRenderStage(){
     });
     stage.onclick=event=>geoPlaceAtPointer(event);
   }
+  geoHideOverlappingPlaceLabels(overlay);
 }
 function geoUpdateProgress(){
   const total=geoQuestionOrder.length||1;
