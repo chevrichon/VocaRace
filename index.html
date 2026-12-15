@@ -1791,7 +1791,7 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .geo-exercise-card:disabled{opacity:.48;cursor:not-allowed}
 .geo-exercise-card strong{font-size:.95rem}
 .geo-exercise-card span{font-size:.78rem;line-height:1.5;color:var(--vr-muted,var(--vr-ink))}
-.geo-game-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(14rem,18rem);gap:1rem;align-items:start}
+.geo-game-layout{display:grid;grid-template-columns:minmax(14rem,18rem) minmax(0,1fr);gap:1rem;align-items:start}
 .geo-game-main,.geo-game-side{min-width:0;padding:clamp(.8rem,1.5vw,1.2rem);border:1px solid var(--vr-border);border-radius:.9rem;background:var(--vr-surface)}
 .geo-game-topline{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.8rem}
 .geo-game-count{color:var(--vr-muted,var(--vr-ink));font-size:.78rem;font-weight:800}
@@ -1819,8 +1819,8 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .geo-map-placed-symbol.symbol-diamond{border:0;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .geo-map-placed-symbol.symbol-star{border:0;border-radius:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 93%,50% 72%,21% 93%,32% 57%,2% 35%,39% 35%)}
 .geo-map-placed-symbol.symbol-cross{border:0;border-radius:0;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
-.geo-map-tray{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.8rem}
-.geo-map-chip{padding:.55rem .7rem;border:1px solid var(--vr-border);border-radius:.5rem;background:var(--vr-paper);color:var(--vr-ink);font-size:.78rem;font-weight:800;cursor:pointer}
+.geo-map-tray{display:grid;grid-template-columns:1fr;gap:.45rem;margin-top:.65rem}.geo-map-tray[hidden]{display:none!important}
+.geo-map-chip{width:100%;padding:.55rem .7rem;border:1px solid var(--vr-border);border-radius:.5rem;background:var(--vr-paper);color:var(--vr-ink);font-size:.78rem;font-weight:800;text-align:left;overflow-wrap:anywhere;cursor:pointer}
 .geo-map-chip.is-selected{border-color:#4338ca;background:#eef2ff;color:#312e81}
 .geo-feedback{min-height:1.45rem;margin:.75rem 0 0;font-size:.82rem;font-weight:800;color:var(--vr-ink)}
 .geo-feedback.is-error{color:#be123c}.geo-feedback.is-success{color:#047857}
@@ -1829,13 +1829,13 @@ body:not(.theme-light) #history-timeline-results .history-timeline-event-source{
 .geo-primary-btn:disabled{opacity:.45;cursor:not-allowed}
 .geo-secondary-btn{padding:.7rem .95rem;border:1px solid var(--vr-border);border-radius:.55rem;background:var(--vr-paper);color:var(--vr-ink);font-weight:850;font-size:.82rem;cursor:pointer}
 .geo-side-title{margin:0 0 .45rem;font-size:.9rem;font-weight:900}
-.geo-side-text{margin:0;color:var(--vr-muted,var(--vr-ink));font-size:.76rem;line-height:1.6;overflow-wrap:anywhere}
+.geo-side-text{margin:0;color:var(--vr-muted,var(--vr-ink));font-size:.76rem;line-height:1.6;overflow-wrap:anywhere}.geo-game-write-answer{display:grid;gap:.45rem;margin:.5rem 0 1rem}.geo-game-write-answer[hidden]{display:none!important}.geo-game-write-answer label{font-size:.75rem;font-weight:850}.geo-game-write-answer input{width:100%;min-width:0;padding:.65rem .7rem;border:1px solid var(--vr-border);border-radius:.55rem;background:var(--vr-paper);color:var(--vr-ink);font:inherit;font-size:.85rem}.geo-game-write-answer button{width:100%;padding:.65rem .75rem;border:1px solid #4338ca;border-radius:.55rem;background:#4338ca;color:#fff;font-size:.78rem;font-weight:850;cursor:pointer}.geo-map-write-target{position:absolute;z-index:5;width:1.65rem;height:1.65rem;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:50%;background:#e11d48;box-shadow:0 0 0 3px #be123c,0 2px 8px #0008;pointer-events:none}.geo-map-write-target::after{content:'';position:absolute;inset:.34rem;border:2px solid #fff;border-radius:50%}.geo-map-write-target.is-correct{background:#059669;box-shadow:0 0 0 3px #047857,0 2px 8px #0008}
 .geo-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:1rem 0}
 .geo-result-cell{padding:1rem;border:1px solid var(--vr-border);border-radius:.7rem;background:var(--vr-surface);text-align:center}
 .geo-result-number{display:block;font-size:clamp(1.3rem,4vw,2rem);font-weight:900;color:var(--vr-blue)}
 .geo-result-label{display:block;margin-top:.3rem;color:var(--vr-muted,var(--vr-ink));font-size:.75rem}
-@media(max-width:760px){.geo-game-layout{grid-template-columns:1fr}.geo-game-side{order:2}.geo-game-main{order:1}.geo-map-stage>img{max-height:none}}
-@media(max-width:480px){.geo-screen{padding:.55rem}.geo-page-header{gap:.5rem}.geo-back-btn,.geo-quiet-btn{padding:.5rem;font-size:.72rem}.geo-select-card{grid-template-columns:5.5rem minmax(0,1fr);padding:.55rem}.geo-result-grid{gap:.4rem}.geo-result-cell{padding:.7rem .4rem}}
+@media(max-width:760px){.geo-game-layout{grid-template-columns:minmax(8rem,31%) minmax(0,1fr);gap:.55rem}.geo-game-side{order:0;padding:.6rem}.geo-game-main{order:1;padding:.6rem}.geo-map-stage>img{max-height:none}.geo-side-title{font-size:.82rem}.geo-side-text{font-size:.68rem;line-height:1.45}.geo-map-chip{padding:.45rem .5rem;font-size:.68rem}.geo-game-write-answer input{padding:.5rem;font-size:.75rem}}
+@media(max-width:480px){.geo-screen{padding:.55rem}.geo-page-header{gap:.5rem}.geo-back-btn,.geo-quiet-btn{padding:.5rem;font-size:.72rem}.geo-select-card{grid-template-columns:5.5rem minmax(0,1fr);padding:.55rem}.geo-result-grid{gap:.4rem}.geo-result-cell{padding:.7rem .4rem}.geo-game-layout{grid-template-columns:minmax(7rem,34%) minmax(0,1fr);gap:.4rem}.geo-game-side,.geo-game-main{padding:.45rem}.geo-map-tray{gap:.3rem}.geo-game-topline{gap:.3rem;flex-wrap:wrap}.geo-game-count{font-size:.65rem}.geo-prompt{font-size:.88rem;margin-bottom:.5rem}}
 @media(prefers-reduced-motion:reduce){.geo-select-card,.geo-progress-bar{transition:none}}
 </style>
 
@@ -2066,6 +2066,7 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
     <div class="geo-exercise-grid">
       <button id="geo-exercise-identify" type="button" class="geo-exercise-card" onclick="startGeoExercise('identify')"><strong>1. Identifier une figure</strong><span>Lis le nom demandé et clique sur le bon repère numéroté de la carte.</span></button>
       <button id="geo-exercise-complete" type="button" class="geo-exercise-card" onclick="startGeoExercise('complete')"><strong>2. Compléter la carte</strong><span>Choisis une étiquette puis clique à l’endroit où elle doit être placée.</span></button>
+      <button id="geo-exercise-write" type="button" class="geo-exercise-card" onclick="startGeoExercise('write')"><strong>3. Écrire le nom</strong><span>Repère le lieu indiqué sur la carte et écris son nom au clavier.</span></button>
     </div>
     <p id="geo-exercise-status" class="geo-status" aria-live="polite"></p>
   </div>
@@ -2074,15 +2075,24 @@ body.theme-light .geo-primary-btn{background:var(--vr-forest);border-color:var(-
   <div class="geo-shell">
     <header class="geo-page-header"><div><p class="geo-page-eyebrow">VocaRace · Géographie</p><h1 id="geo-game-title" class="geo-page-title">Carte en cours</h1><p id="geo-game-description" class="geo-page-desc"></p></div><button class="geo-back-btn" type="button" onclick="quitGeoGame()">Quitter</button></header>
     <div class="geo-game-layout">
+      <aside class="geo-game-side">
+        <h2 id="geo-game-tray-title" class="geo-side-title" hidden>Villes à placer</h2>
+        <div id="geo-game-tray" class="geo-map-tray" hidden></div>
+        <div id="geo-game-write-answer" class="geo-game-write-answer" hidden>
+          <label for="geo-game-write-input">Nom du lieu</label>
+          <input id="geo-game-write-input" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Écrire le nom…" onkeydown="if(event.key==='Enter'){event.preventDefault();geoSubmitWrittenAnswer()}">
+          <button type="button" onclick="geoSubmitWrittenAnswer()">Valider</button>
+        </div>
+        <h2 class="geo-side-title">Consigne</h2><p id="geo-game-side-instructions" class="geo-side-text"></p>
+        <h2 class="geo-side-title" style="margin-top:1rem">Règles</h2><p class="geo-side-text">Une réponse correcte au premier essai rapporte un point. En cas d’erreur, tu peux retenter sans perdre la question. Le résultat s’affiche à la fin.</p>
+      </aside>
       <section class="geo-game-main">
         <div class="geo-game-topline"><span id="geo-game-counter" class="geo-game-count">Question 1 / 8</span><span id="geo-game-score" class="geo-game-count">0 point</span></div>
         <p id="geo-game-prompt" class="geo-prompt" aria-live="polite"></p>
         <div class="geo-map-progress-layout"><div id="geo-game-stage" class="geo-map-stage"></div><div class="geo-progress-track" role="progressbar" aria-label="Progression de l’exercice" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="geo-game-progress" class="geo-progress-bar"></div></div></div>
-        <div id="geo-game-tray" class="geo-map-tray"></div>
         <p id="geo-game-feedback" class="geo-feedback" role="status" aria-live="polite"></p>
         <div class="geo-game-actions"><button id="geo-game-continue" class="geo-primary-btn" type="button" onclick="geoContinue()" hidden>Continuer</button><button id="geo-game-skip" class="geo-secondary-btn" type="button" onclick="geoSkip()">Passer</button></div>
       </section>
-      <aside class="geo-game-side"><h2 class="geo-side-title">Consigne</h2><p id="geo-game-side-instructions" class="geo-side-text"></p><h2 class="geo-side-title" style="margin-top:1rem">Règles</h2><p class="geo-side-text">Une réponse correcte au premier essai rapporte un point. En cas d’erreur, tu peux retenter sans perdre la question. Le résultat s’affiche à la fin.</p></aside>
     </div>
   </div>
 </section>
@@ -5717,7 +5727,8 @@ window.showGeoExercises=(map,source={kind:'public'})=>{
   const figures=geoFigures(map);
   const config=[
     {id:'geo-exercise-identify',enabled:figures.length>0,count:figures.length},
-    {id:'geo-exercise-complete',enabled:figures.length>0,count:figures.length}
+    {id:'geo-exercise-complete',enabled:figures.length>0,count:figures.length},
+    {id:'geo-exercise-write',enabled:figures.length>0,count:figures.length}
   ];
   config.forEach(item=>{
     const button=document.getElementById(item.id);button.disabled=!item.enabled;
@@ -5742,6 +5753,13 @@ function geoRenderStage(){
       if(geoCompletedIds.has(item.id))button.classList.add('is-correct');else button.style.backgroundColor=geoSymbolColor(item.color);
       button.onclick=()=>geoAnswerChoice(item.id);overlay.appendChild(button);
     });
+  }else if(geoCurrentExercise==='write'){
+    const target=geoCurrentTarget();
+    if(target){
+      const marker=document.createElement('span');marker.className='geo-map-write-target'+(geoCompletedIds.has(target.id)?' is-correct':'');
+      marker.style.left=target.x+'%';marker.style.top=target.y+'%';
+      marker.setAttribute('role','img');marker.setAttribute('aria-label','Lieu à identifier');overlay.appendChild(marker);
+    }
   }else if(geoCurrentExercise==='complete'){
     geoCompletedIds.forEach(id=>{
       const item=geoQuestionOrder.find(entry=>entry.id===id);if(!item)return;
@@ -5796,11 +5814,19 @@ function geoRenderQuestion(){
   const prompt=document.getElementById('geo-game-prompt');
   if(geoCurrentExercise==='identify')prompt.textContent='Où se trouve « '+target.label+' » ? Clique sur le bon repère numéroté.';
   else if(geoCurrentExercise==='complete')prompt.textContent='Place l’étiquette « '+target.label+' » au bon endroit sur la carte.';
+  else if(geoCurrentExercise==='write')prompt.textContent='Quel est le nom du lieu indiqué sur la carte ?';
   else prompt.textContent='Place le figuré sélectionné au bon endroit sur la carte.';
   document.getElementById('geo-game-description').textContent=geoCurrentMap.title+' · '+(geoCurrentSource&&geoCurrentSource.kind==='private'?'Bibliothèque privée':'Carte publique');
   document.getElementById('geo-game-side-instructions').textContent=geoCurrentMap.instructions||geoCurrentMap.description||'Observe la carte et sélectionne la bonne position.';
   const feedback=document.getElementById('geo-game-feedback');feedback.textContent='';feedback.classList.remove('is-error','is-success');
   const tray=document.getElementById('geo-game-tray');tray.textContent='';
+  const trayTitle=document.getElementById('geo-game-tray-title');
+  const writeAnswer=document.getElementById('geo-game-write-answer');
+  if(trayTitle)trayTitle.hidden=geoCurrentExercise!=='complete';
+  if(tray)tray.hidden=geoCurrentExercise!=='complete';
+  if(writeAnswer)writeAnswer.hidden=geoCurrentExercise!=='write';
+  const writeInput=document.getElementById('geo-game-write-input');
+  if(writeInput)writeInput.value='';
   if(geoCurrentExercise==='complete'){
     geoQuestionOrder.filter(item=>!geoCompletedIds.has(item.id)&&!geoSkippedIds.has(item.id)).forEach(item=>{
       const chip=document.createElement('button');chip.type='button';chip.className='geo-map-chip'+(item.id===target.id?' is-selected':'');
@@ -5815,15 +5841,28 @@ window.startGeoExercise=type=>{
   if(!geoCurrentMap)return;
   geoAutoAdvanceToken++;
   const items=geoFigures(geoCurrentMap);
-  if(!['identify','complete'].includes(type)||!items.length){
+  if(!['identify','complete','write'].includes(type)||!items.length){
     document.getElementById('geo-exercise-status').textContent='Cet exercice est indisponible : la carte ne contient pas les données nécessaires.';return;
   }
   geoCurrentExercise=type;geoQuestionOrder=geoShuffle(items);geoMarkerOrder=geoShuffle(items);geoQuestionIndex=0;geoCurrentTargetId=null;
   geoScore=0;geoErrors=0;geoSkippedIds=new Set();geoCompletedIds=new Set();geoAttemptsById={};geoPendingContinue=false;
   hideAll();document.getElementById('geo-game-screen').classList.remove('hidden');
-  document.getElementById('geo-game-title').textContent=type==='identify'?'Identifier une figure':'Compléter la carte';
+  document.getElementById('geo-game-title').textContent=type==='identify'?'Identifier une figure':type==='complete'?'Compléter la carte':'Écrire le nom';
   document.getElementById('geo-game-description').textContent=geoCurrentMap.title;
   geoRenderQuestion();
+};
+window.geoSubmitWrittenAnswer=()=>{
+  if(geoCurrentExercise!=='write'||geoPendingContinue)return;
+  const target=geoCurrentTarget(),input=document.getElementById('geo-game-write-input');
+  if(!target||!input)return;
+  const answer=String(input.value||'').trim();
+  const feedback=document.getElementById('geo-game-feedback');
+  if(!answer){feedback.textContent='Écris un nom avant de valider.';feedback.classList.remove('is-success');feedback.classList.add('is-error');input.focus();return;}
+  const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[’']/g,' ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+  const accepted=[target.label,...(Array.isArray(target.answers)?target.answers:[])].map(normalize).filter(Boolean);
+  if(accepted.includes(normalize(answer))){geoCorrectAnswer(target);return;}
+  geoErrors++;geoAttemptsById[target.id]=(geoAttemptsById[target.id]||0)+1;
+  feedback.textContent='Ce n’est pas le bon nom. Vérifie l’orthographe et réessaie.';feedback.classList.remove('is-success');feedback.classList.add('is-error');input.select();
 };
 function geoAnswerChoice(id){
   if(geoPendingContinue)return;
@@ -5879,7 +5918,7 @@ function geoShowResults(){
   hideAll();document.getElementById('geo-results-screen').classList.remove('hidden');
   const total=geoQuestionOrder.length,accuracy=total?Math.round(geoScore/total*100):0;
   document.getElementById('geo-results-title').textContent=geoScore===total?'Carte maîtrisée':'Exercice terminé';
-  document.getElementById('geo-results-description').textContent=geoCurrentMap.title+' · '+(geoCurrentExercise==='identify'?'Identifier une figure':'Compléter la carte');
+  document.getElementById('geo-results-description').textContent=geoCurrentMap.title+' · '+(geoCurrentExercise==='identify'?'Identifier une figure':geoCurrentExercise==='complete'?'Compléter la carte':'Écrire le nom');
   document.getElementById('geo-result-score').textContent=geoScore+'/'+total;
   document.getElementById('geo-result-errors').textContent=String(geoErrors+geoSkippedIds.size);
   document.getElementById('geo-result-accuracy').textContent=accuracy+' %';
@@ -5918,7 +5957,7 @@ function geoShowResults(){
   hideAll();document.getElementById('geo-results-screen').classList.remove('hidden');
   const total=geoQuestionOrder.length,accuracy=total?Math.round(geoScore/total*100):0;
   document.getElementById('geo-results-title').textContent=geoScore===total?'Carte maîtrisée':'Exercice terminé';
-  document.getElementById('geo-results-description').textContent=geoCurrentMap.title+' · '+(geoCurrentExercise==='identify'?'Identifier une figure':'Compléter la carte');
+  document.getElementById('geo-results-description').textContent=geoCurrentMap.title+' · '+(geoCurrentExercise==='identify'?'Identifier une figure':geoCurrentExercise==='complete'?'Compléter la carte':'Écrire le nom');
   document.getElementById('geo-result-score').textContent=geoScore+'/'+total;
   document.getElementById('geo-result-errors').textContent=String(geoErrors+geoSkippedIds.size);
   document.getElementById('geo-result-accuracy').textContent=accuracy+' %';
