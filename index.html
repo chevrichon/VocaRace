@@ -5037,10 +5037,11 @@ function creatorRenderEditorPreview(){
     out.textContent=(base?base+'.espagnol':'Nouveau fichier .espagnol')+'\n'+rows.length+' paire(s) de vocabulaire\n\n'+(rows.slice(0,50).join('\n')||'Ajoute une ligne "espagnol" "français".');
   }else{
     const image=document.getElementById('creator-geo-preview-image');
-    const figures=creatorGeoItems.filter(item=>item.type==='figure'&&geoSymbolType(item.symbol)!=='text').length,textMarkers=creatorGeoItems.filter(item=>item.type==='figure'&&geoSymbolType(item.symbol)==='text').length;
-    const arrows=creatorGeoItems.filter(item=>item.type==='arrow').length,areas=creatorGeoItems.filter(item=>item.type==='area').length;
+    const figures=creatorGeoItems.filter(item=>item.type==='figure'&&geoSymbolType(item.symbol)!=='text'&&item.decorative!==true).length;
+    const decorations=creatorGeoItems.filter(item=>item.type==='figure'&&(item.decorative===true||geoSymbolType(item.symbol)==='text')).length;
+    const arrows=creatorGeoItems.filter(item=>item.type==='arrow').length,areas=creatorGeoItems.filter(item=>item.type==='area').length,shapes=creatorGeoItems.filter(item=>item.type==='shape').length;
     const summary={format:'vocarace.geo.v1',version:1,id:base||'nouvelle-carte',title:document.getElementById('creator-geo-title')?.value||base,description:document.getElementById('creator-geo-description')?.value||'',instructions:document.getElementById('creator-geo-instructions')?.value||'',image:creatorGeoImageData?{filename:creatorGeoImageName,width:image?.naturalWidth||0,height:image?.naturalHeight||0,embedded:true}:null,items:creatorGeoItems};
-    out.textContent=JSON.stringify(summary,null,2)+'\n\n'+figures+' figuré(s) ponctuel(s) · '+textMarkers+' nom(s) de lieu · '+arrows+' flèche(s) · '+areas+' zone(s) dessinée(s)';
+    out.textContent=JSON.stringify(summary,null,2)+'\n\n'+figures+' figuré(s) à placer · '+decorations+' figuré(s) de décor · '+arrows+' flèche(s) · '+areas+' zone(s) dessinée(s) · '+shapes+' ellipse(s)/cercle(s)';
   }
 }
 function creatorLibraryTitle(entry){
@@ -5458,8 +5459,7 @@ function creatorBuildCurrent(){
     const invalid=rows.findIndex(line=>!/^"([^"]+)"\s+"([^"]+)"/.test(line));
     if(invalid>=0)throw new Error('Ligne '+(invalid+1)+' invalide : utilise "espagnol" "français".');content=rows.join('\n')+'\n';
   }else{
-    if(!creatorGeoImageData)throw new Error('Ajoute une image à la carte.');
-    if(!creatorGeoItems.some(item=>item.type==='figure'&&item.visible!==false&&geoSymbolType(item.symbol)!=='text'))throw new Error('Ajoute ou affiche au moins un figuré ponctuel classique : les noms de lieu ne sont pas des questions de quiz.');
+    if(!creatorGeoImageData)throw new Error('Importe une image ou crée un schéma vierge sans fond.');
     const image=document.getElementById('creator-geo-preview-image');
     const title=document.getElementById('creator-geo-title').value.trim()||base;
     const description=document.getElementById('creator-geo-description').value.trim();
@@ -5470,14 +5470,19 @@ function creatorBuildCurrent(){
         const x=geoNumber(item.x,0,100,NaN),y=geoNumber(item.y,0,100,NaN),label=String(item.label||'').trim();
         if(!label||!Number.isFinite(x)||!Number.isFinite(y))throw new Error('Figure '+(index+1)+' invalide.');
         const symbol=geoSymbolType(item.symbol);
-        return {id:id,type:'figure',label:label,x:x,y:y,symbol:symbol,color:symbol==='text'?'#000000':geoSymbolColor(item.color),size:geoNumber(item.size,1,180,100),answers:symbol==='text'?[]:(Array.isArray(item.answers)?item.answers.map(String):[]),tolerance:geoNumber(item.tolerance,1,25,7),visible:item.visible!==false};
+        return {id:id,type:'figure',label:label,x:x,y:y,symbol:symbol,color:symbol==='text'?'#000000':geoSymbolColor(item.color),size:geoNumber(item.size,1,180,100),decorative:symbol==='text'||item.decorative===true,answers:symbol==='text'?[]:(Array.isArray(item.answers)?item.answers.map(String):[]),tolerance:geoNumber(item.tolerance,1,25,7),visible:item.visible!==false};
       }
       if(item.type==='text'){
         const x=geoNumber(item.x,0,100,NaN),y=geoNumber(item.y,0,100,NaN),textValue=String(item.text||item.label||'').trim();
         if(!textValue||!Number.isFinite(x)||!Number.isFinite(y))throw new Error('Ancien figuré textuel '+(index+1)+' invalide.');
         const pointX=Number.isFinite(Number(item.width))&&Number.isFinite(Number(item.height))?Math.min(100,x+geoNumber(item.width,5,100,25)/2):x;
         const pointY=Number.isFinite(Number(item.width))&&Number.isFinite(Number(item.height))?Math.min(100,y+geoNumber(item.height,5,100,15)/2):y;
-        return {id:id,type:'figure',label:String(item.label||textValue),x:pointX,y:pointY,symbol:'text',color:'#000000',size:100,answers:[],tolerance:7,visible:item.visible!==false};
+        return {id:id,type:'figure',label:String(item.label||textValue),x:pointX,y:pointY,symbol:'text',color:'#000000',size:100,decorative:true,answers:[],tolerance:7,visible:item.visible!==false};
+      }
+      if(item.type==='shape'){
+        const x=geoNumber(item.x,0,100,NaN),y=geoNumber(item.y,0,100,NaN),rx=geoNumber(item.rx,0.1,100,NaN),ry=geoNumber(item.ry,0.1,100,NaN);
+        if(![x,y,rx,ry].every(Number.isFinite)||x-rx<0||x+rx>100||y-ry<0||y+ry>100)throw new Error('Ellipse/cercle '+(index+1)+' invalide.');
+        return {id:id,type:'shape',shape:item.shape==='circle'?'circle':'ellipse',x:x,y:y,rx:rx,ry:ry,color:geoSymbolColor(item.color||'#0f766e'),opacity:geoNumber(item.opacity,5,100,35),visible:item.visible!==false};
       }
       if(item.type==='arrow'){
         const x=geoNumber(item.x,0,100,NaN),y=geoNumber(item.y,0,100,NaN),x2=geoNumber(item.x2,0,100,NaN),y2=geoNumber(item.y2,0,100,NaN);
@@ -5559,8 +5564,8 @@ function geoSymbolColor(value){
 function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
   if(!raw||typeof raw!=='object')throw new Error('Le fichier .geo ne contient pas un objet JSON.');
   if(raw.format!=='vocarace.geo.v1')throw new Error('Format .geo non pris en charge. Format attendu : vocarace.geo.v1.');
-  const rawImage=raw.image||{};let imageSrc=rawImage.dataUrl||rawImage.src||rawImage.url||'';
-  if(typeof imageSrc!=='string'||!imageSrc)throw new Error('Cette carte ne contient aucune image de fond.');
+  const rawImage=raw.image||{};let imageSrc=rawImage.dataUrl||rawImage.src||rawImage.url||geoBlankMapDataUrl(Number(rawImage.width)||1200,Number(rawImage.height)||800);
+  if(typeof imageSrc!=='string'||!imageSrc)imageSrc=geoBlankMapDataUrl();
   if(imageSrc.startsWith('data:')){
     if(!/^data:image\//i.test(imageSrc))throw new Error('Le fond doit être une image.');
     if(imageSrc.length>6500000)throw new Error('Image trop volumineuse (limite de sécurité : 6,5 Mo encodés).');
@@ -5576,7 +5581,7 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
   const seen=new Set();
   const items=raw.items.map((item,index)=>{
     if(!item||typeof item!=='object')throw new Error('Élément '+(index+1)+' invalide.');
-    const type=['figure','text','arrow','area'].includes(item.type)?item.type:null;
+    const type=['figure','text','arrow','area','shape'].includes(item.type)?item.type:null;
     if(!type)throw new Error('Type inconnu pour l’élément '+(index+1)+'.');
     const id=String(item.id||('item-'+(index+1)));
     if(seen.has(id))throw new Error('Identifiant d’élément dupliqué : '+id+'.');seen.add(id);
@@ -5592,10 +5597,15 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
     }
     const x=Number(item.x),y=Number(item.y);
     if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>100||y<0||y>100)throw new Error('Coordonnées invalides pour « '+id+' ».');
+    if(type==='shape'){
+      const rx=Number(item.rx),ry=Number(item.ry);
+      if(!Number.isFinite(rx)||!Number.isFinite(ry)||rx<=0||ry<=0||x-rx<0||x+rx>100||y-ry<0||y+ry>100)throw new Error('Dimensions invalides pour la forme « '+id+' ».');
+      return {id:id,type:'shape',shape:item.shape==='circle'?'circle':'ellipse',x:x,y:y,rx:rx,ry:ry,color:geoSymbolColor(item.color||'#0f766e'),opacity:geoNumber(item.opacity,5,100,35),visible:item.visible!==false};
+    }
     if(type==='figure'){
       const label=String(item.label||'').trim();if(!label)throw new Error('La figure « '+id+' » n’a pas de nom.');
       const symbol=geoSymbolType(item.symbol);
-       return {id:id,type:type,label:label,x:x,y:y,symbol:symbol,color:symbol==='text'?'#000000':geoSymbolColor(item.color),size:geoNumber(item.size,1,180,100),tolerance:geoNumber(item.tolerance,1,25,7),answers:symbol==='text'?[]:(Array.isArray(item.answers)?item.answers.map(String):[]),visible:item.visible!==false};
+       return {id:id,type:type,label:label,x:x,y:y,symbol:symbol,color:symbol==='text'?'#000000':geoSymbolColor(item.color),size:geoNumber(item.size,1,180,100),decorative:symbol==='text'||item.decorative===true,tolerance:geoNumber(item.tolerance,1,25,7),answers:symbol==='text'?[]:(Array.isArray(item.answers)?item.answers.map(String):[]),visible:item.visible!==false};
     }
     if(type==='text'){
       const textValue=String(item.text||item.label||'').trim();if(!textValue)throw new Error('Le figuré ponctuel de nom de lieu « '+id+' » n’a pas de nom.');
@@ -5609,11 +5619,10 @@ function geoNormalizeMap(raw,sourcePath='',sourceKind='public'){
     if(Math.hypot(x2-x,y2-y)<0.5)throw new Error('La flèche « '+id+' » est trop courte.');
     return {id:id,type:type,x:x,y:y,x2:x2,y2:y2,color:geoSymbolColor(item.color||'#be123c'),width:geoNumber(item.width,1,8,3),visible:item.visible!==false};
   });
-  if(!items.some(item=>item.type==='figure'&&item.visible!==false&&geoSymbolType(item.symbol)!=='text'))throw new Error('La carte doit contenir au moins un figuré ponctuel classique visible pour proposer des questions.');
-  return {format:'vocarace.geo.v1',version:Number(raw.version)||1,id:String(raw.id||raw.name||sourcePath||'geo-card'),name:String(raw.name||raw.title||sourcePath.split('/').pop()||'Carte sans titre'),title:String(raw.title||raw.name||sourcePath.split('/').pop()||'Carte sans titre'),description:String(raw.description||''),instructions:String(raw.instructions||''),image:{src:imageSrc,filename:String(rawImage.filename||'image'),mimeType:String(rawImage.mimeType||''),width:Number(rawImage.width)||0,height:Number(rawImage.height)||0},items:items};
+  return {format:'vocarace.geo.v1',version:Number(raw.version)||1,id:String(raw.id||raw.name||sourcePath||'geo-card'),name:String(raw.name||raw.title||sourcePath.split('/').pop()||'Carte sans titre'),title:String(raw.title||raw.name||sourcePath.split('/').pop()||'Carte sans titre'),description:String(raw.description||''),instructions:String(raw.instructions||''),image:{src:imageSrc,filename:String(rawImage.filename||'schema-vierge.svg'),mimeType:String(rawImage.mimeType||'image/svg+xml'),width:Number(rawImage.width)||1200,height:Number(rawImage.height)||800},items:items};
 }
 function geoShuffle(items){return [...items].sort(()=>Math.random()-.5);}
-function geoFigures(map){return map.items.filter(item=>item.type==='figure'&&item.visible!==false&&geoSymbolType(item.symbol)!=='text');}
+function geoFigures(map){return map.items.filter(item=>item.type==='figure'&&item.visible!==false&&item.decorative!==true&&geoSymbolType(item.symbol)!=='text');}
 function geoTextPoints(map){return map.items.filter(item=>item.type==='figure'&&item.visible!==false&&geoSymbolType(item.symbol)==='text');}
 function geoColorWithAlpha(value,opacity,fallback='#eef2ff'){
   const hex=geoSymbolColor(value||fallback).slice(1);
